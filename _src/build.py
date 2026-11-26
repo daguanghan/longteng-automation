@@ -269,7 +269,7 @@ def body_index(lang, single=False):
     pts = "".join(f'<li>{ico(ic)}{E(p)}</li>' for ic, p in zip(["plane", "video", "chat", "wrench"], SEA_POINTS[lang]))
     feats = "".join(f'<a class="pc rv" href="{link("projects", lang, lang, S)}"><div class="pci">{pthumb(p, lang)}</div>'
                     f'<div class="pct"><span class="kick">{E(L(p["ind"], lang))}</span><h3>{E(L(p["t"], lang))}</h3><p>{E(L(p["d"], lang)[0])}</p></div></a>' for p in PROJECTS[:3])
-    steps = "".join(f'<div class="st rv"><b>{k+1:02d}</b><h4>{E(a)}</h4><p>{E(b)}</p></div>' for k, (a, b) in enumerate(T["steps"][lang]))
+    steps = "".join(f'<div class="st rv"><b>{k+1:02d}</b><h4>{E(a)}</h4><p>{E(b)}</p></div>' for k, (a, b) in enumerate(HOW["steps"][lang]))
     hv = "" if S else (f'<video class="hbg" autoplay muted loop playsinline preload="auto" poster="{pre(lang)}assets/video/hero.jpg">'
                        f'<source src="{pre(lang)}assets/video/hero.mp4" type="video/mp4"></video>')
     return (f'<section class="hero" style="--bg:url(../video/hero.jpg)">{hv}{GRID_SVG}<div class="wrap heroin">'
@@ -291,7 +291,7 @@ def body_index(lang, single=False):
             + vietnam_band(lang, S) + export_band(lang) +
             f'<section class="sec"><div class="wrap"><div class="shead row rv"><div><span class="kick">{E(STR["k_feat"][lang])}</span><h2>{E(T["feat_h"][lang])}</h2></div>'
             f'<a class="more" href="{link("projects", lang, lang, S)}">{E(STR["all_prj"][lang])}{ico("arrow")}</a></div><div class="pcs">{feats}</div></div></section>'
-            f'<section class="sec alt"><div class="wrap"><div class="shead rv"><span class="kick">{E(T["how_h"][lang])}</span><h2>{E(T["how_sub"][lang])}</h2></div><div class="steps">{steps}</div></div></section>')
+            f'<section class="sec alt"><div class="wrap"><div class="shead rv"><span class="kick">{E(L(HOW["k"], lang))}</span><h2>{E(L(HOW["h"], lang))}</h2></div><div class="steps c4">{steps}</div></div></section>')
 
 
 def body_solutions(lang, single=False):
@@ -354,8 +354,15 @@ def body_equipment(lang, single=False):
     nvid = sum(1 for m in MACHINES if m["vid"])
     cards[nvid:nvid] = [f'<div class="eq" data-c="vis"><div class="eqi">{img("eq/" + f, lang, L(t, lang))}</div><div class="eqt"><span class="kick sm">{E(STR["vision_title"][lang])}</span><h3>{E(L(t, lang))}</h3></div></div>' for f, t in VISION]
     sub = VSTR["eq_sub"][lang].format(n=len(MACHINES), v=nvid)
-    return (pagehead(L(PAGE_TITLES["equipment"], lang), sub, lang, "site/workshop-hq.jpg") + sort_spotlight(lang, single) +
+    return (pagehead(L(PAGE_TITLES["equipment"], lang), sub, lang, "site/workshop-hq.jpg") + sort_spotlight(lang, single) + pcap_band(lang) +
             f'<section class="sec"><div class="wrap"><div id="video" class="anchor"></div><div class="filters">{filt}</div><div class="eqgrid">{"".join(cards)}</div></div></section>')
+
+
+def pcap_band(lang):
+    """Process and inspection capabilities (2026-11-26): written as capabilities, with no parameters and no customer."""
+    items = "".join(f'<div class="cap rv"><div class="capi">{ico(k)}</div><h3>{E(L(t, lang))}</h3><p>{E(L(d, lang))}</p></div>' for k, t, d in PCAP["items"])
+    return (f'<section class="sec alt" id="capabilities"><div class="wrap"><div class="shead rv"><span class="kick">{E(L(PCAP["k"], lang))}</span>'
+            f'<h2>{E(L(PCAP["h"], lang))}</h2><p class="lead">{E(L(PCAP["lead"], lang))}</p></div><div class="caps">{items}</div></div></section>')
 
 
 def sort_spotlight(lang, single=False):
@@ -370,27 +377,50 @@ def sort_spotlight(lang, single=False):
     return "".join(out)
 
 
-def sample_band(lang, S=None):
-    """Projects-page sample band (LT-ASW, LT-PRV): video longer than a minute, so vcard's 0:ss duration cannot be used."""
+def qgrid(S, lang):
+    """Four items only (owner's rule, 2026-11-25): product, output and cycle, key processes, inspection."""
+    cells = "".join(f'<div><dt>{E(L(QHEAD[k], lang))}</dt><dd>{E(L(S["q"][k], lang))}</dd></div>' for k in ("product", "output", "process", "inspect"))
+    return f'<dl class="qgrid">{cells}</dl>'
+
+
+def sample_band(lang, S=None, single=False):
+    """Projects-page band for designs and concepts (LT-ASW, LT-PRV, PTC line, LT-PF600).
+    The video code may differ by language; an entry without a video shows its main render, and one without media is text only."""
     S = S or SAMPLE
-    title, code = L(S["h"], lang), S["vid"]
-    vid = (f'<button type="button" class="vc wide" data-src="{pre(lang)}assets/video/{code}.mp4" data-title="{E(title)}" data-o="l" '
-           f'aria-label="{E(VSTR["play"][lang])}: {E(title)}"><img src="{vposter(code, lang)}" alt="{E(title)}" loading="lazy">'
-           f'<span class="play">{ico("play")}</span><span class="dur">{S["dur"]}</span></button>')
-    lis = "".join(f"<li>{E(x)}</li>" for x in L(S["d"], lang))
-    th = "".join(f'<a href="#" data-img="{pre(lang)}assets/img/{f}" data-title="{E(L(c, lang))}">{img(f, lang, L(c, lang))}<span>{E(L(c, lang))}</span></a>' for f, c in S["imgs"])
-    demo = S["demo"] if "#" in S["demo"] else f'{S["demo"]}?lang={"vi" if lang == "vi" else lang}'
+    title = L(S["h"], lang)
+    code = L(S["vid"], lang) if S.get("vid") else None
+    if code:  # longer than a minute, so vcard's 0:ss duration cannot be used
+        media = (f'<button type="button" class="vc wide" data-src="{pre(lang)}assets/video/{code}.mp4" data-title="{E(title)}" data-o="l" '
+                 f'aria-label="{E(VSTR["play"][lang])}: {E(title)}"><img src="{vposter(code, lang)}" alt="{E(title)}" loading="lazy">'
+                 f'<span class="play">{ico("play")}</span><span class="dur">{S["dur"]}</span></button>')
+    elif S.get("main"):
+        f, c = S["main"]
+        media = f'<a class="xsmain" href="#" data-img="{pre(lang)}assets/img/{f}" data-title="{E(L(c, lang))}">{img(f, lang, L(c, lang))}</a>'
+    else:
+        media = ""
+    facts = qgrid(S, lang) if S.get("q") else '<ul class="chk">' + "".join(f"<li>{E(x)}</li>" for x in L(S["d"], lang)) + "</ul>"
+    th = "".join(f'<a href="#" data-img="{pre(lang)}assets/img/{f}" data-title="{E(L(c, lang))}">{img(f, lang, L(c, lang))}<span>{E(L(c, lang))}</span></a>' for f, c in S.get("imgs", []))
+    if S.get("demo"):
+        demo = S["demo"] if "#" in S["demo"] else f'{S["demo"]}?lang={lang}'
+        cta = (f'<div class="xscta"><a class="btn" href="{pre(lang)}assets/demo/{demo}" target="_blank" rel="noopener">{E(L(S["cta"], lang))}{ico("arrow")}</a>'
+               f'<small>{E(L(S["cta2"], lang))}</small></div>')
+    else:
+        cta = f'<div class="xscta"><a class="btn" href="{link("contact", lang, lang, single)}">{E(T["quote"][lang])}{ico("arrow")}</a></div>'
     pdf = (f'<p class="xsnote"><a href="{pre(lang)}assets/doc/{S["pdf"]}" target="_blank" rel="noopener" style="color:#ffd9b3">{E(L(S["pdf_l"], lang))}</a></p>'
            if S.get("pdf") else "")
-    return (f'<section class="sec tour xs" id="{S["id"]}"><div class="wrap"><div class="xsin"><div class="rv">{vid}<div class="xsth">{th}</div></div>'
-            f'<div class="rv"><span class="kick light">{E(L(S["k"], lang))}</span><h2>{E(title)}</h2><span class="xstag">{E(L(S["tag"], lang))}</span>'
-            f'<p>{E(L(S["p"], lang))}</p><ul class="chk">{lis}</ul>'
-            f'<div class="xscta"><a class="btn" href="{pre(lang)}assets/demo/{demo}" target="_blank" rel="noopener">{E(L(S["cta"], lang))}{ico("arrow")}</a><small>{E(L(S["cta2"], lang))}</small></div>'
-            f'{pdf}<p class="xsnote">{E(L(S["note"], lang))}</p></div></div></div></section>')
+    head = f'<span class="kick light">{E(L(S["k"], lang))}</span><h2>{E(title)}</h2><span class="xstag">{E(L(S["tag"], lang))}</span><p>{E(L(S["p"], lang))}</p>'
+    tail = f'{cta}{pdf}<p class="xsnote">{E(L(S["note"], lang))}</p>'
+    if media:
+        left = f'<div class="rv">{media}{"<div class=xsth>" + th + "</div>" if th else ""}</div>'
+        right = f'<div class="rv">{head}{facts}{tail}</div>'
+    else:  # text only: the four items take the place of the picture
+        left = f'<div class="rv xsq">{facts}</div>'
+        right = f'<div class="rv">{head}{tail}</div>'
+    return f'<section class="sec tour xs" id="{S["id"]}"><div class="wrap"><div class="xsin">{left}{right}</div></div></section>'
 
 
 def body_projects(lang, single=False):
-    out = [pagehead(L(PAGE_TITLES["projects"], lang), STR["prj_sub"][lang], lang, "eq/ptc-line-a.jpg"), sample_band(lang, SAMPLE2), sample_band(lang)]
+    out = [pagehead(L(PAGE_TITLES["projects"], lang), STR["prj_sub"][lang], lang, "eq/ptc-line-a.jpg"), sample_band(lang, SAMPLE_PTC, single), sample_band(lang, SAMPLE2, single), sample_band(lang, SAMPLE_PF, single), sample_band(lang, SAMPLE, single)]
     for n, p in enumerate(PROJECTS):
         pics = (vcard(p["vid"], lang, L(p["t"], lang), "vc fill") if p.get("vid") else "") + "".join(img(i, lang, L(p["t"], lang)) for i in p["imgs"])
         npics = len(p["imgs"]) + (1 if p.get("vid") else 0)

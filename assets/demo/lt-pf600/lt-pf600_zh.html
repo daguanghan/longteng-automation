@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LT-PF600 全自动培养皿灌装线</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: equipment explainer — a wide 16:9 stage with the narration rail under it, a control column beside it.
+   Generated from 3D-render-lab/template/explainer_viewer.template.html by the project's make_explainer.py. */
+:root {
+  --bg: #e9eef3; --surface: #ffffff; --ink: #142130; --muted: #566577; --line: #d0d8e1;
+  --accent: #0b4fb3; --accent-soft: #dbe7f8; --warm: #e2711d; --stage: #101820; --stage-ink: #e4ebf2;
+  --f-display: "Barlow Condensed", "Noto Sans SC", "PingFang SC", sans-serif;
+  --f-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --f-data: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d141b; --surface: #141d26; --ink: #e3e9ef; --muted: #91a0ae; --line: #26323d;
+  --accent: #5b9bf0; --accent-soft: #15273d; --warm: #f2924a; --stage: #070b10; --stage-ink: #e4ebf2; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d141b; --surface: #141d26; --ink: #e3e9ef; --muted: #91a0ae; --line: #26323d;
+  --accent: #5b9bf0; --accent-soft: #15273d; --warm: #f2924a; --stage: #070b10; --stage-ink: #e4ebf2; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px }
+.wrap { max-width: 1360px; margin: 0 auto; display: grid; gap: 14px }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 20px }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.05; margin: 0; letter-spacing: .01em; text-wrap: balance }
+h1 small { display: block; font-family: var(--f-body); font-weight: 400; font-size: 14px; color: var(--muted); letter-spacing: 0; margin-top: 6px }
+.pills { display: flex; flex-wrap: wrap; gap: 6px }
+.pill { font: 12px var(--f-data); padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--surface); white-space: nowrap }
+.pill b { color: var(--ink); font-weight: 500 }
+.bdg { display: inline-block; font: 600 11px var(--f-body); font-style: normal; color: #fff; background: #e9822b; border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; white-space: nowrap }
+.notice { margin-top: 8px; padding: 7px 12px; border-left: 4px solid #e9822b; background: color-mix(in srgb, #e9822b 10%, var(--surface)); border-radius: 4px; font-size: 13px; line-height: 1.55; color: var(--ink) }
+.notice .bdg { margin: 0 8px 0 0 }
+nav[role="tablist"] { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--line) }
+nav button { font: 500 14.5px var(--f-body); color: var(--muted); background: none; border: 0; padding: 9px 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px }
+nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start }
+@media (max-width: 960px) { .bench { grid-template-columns: minmax(0, 1fr) } }
+.left { display: grid; gap: 10px; min-width: 0 }
+.stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: var(--stage); border-radius: 6px; overflow: hidden; touch-action: none; outline: none; user-select: none; -webkit-user-select: none }
+.stage canvas, .stage video { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.stage video { object-fit: contain; background: #000 }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--stage-ink); font: 13px var(--f-data); background: var(--stage); text-align: center; padding: 0 16px; z-index: 5 }
+.chip { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; align-items: baseline; color: #fff; background: rgba(8, 14, 22, .66); padding: 5px 11px; border-radius: 4px; pointer-events: none; max-width: calc(100% - 24px) }
+.chip .n { font: 600 18px var(--f-display); color: #ffb37a; font-variant-numeric: tabular-nums }
+.chip .t { font: 500 14px var(--f-body) }
+.chip .bdg { align-self: center }
+.subs { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(88%, 980px); text-align: center; pointer-events: none }
+.subs span { display: inline; font: 500 clamp(13px, 1.75vw, 19px)/1.55 var(--f-body); color: #fff; background: rgba(6, 10, 16, .72); padding: 3px 10px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone }
+.card { position: absolute; right: 14px; top: 14px; width: min(46%, 430px); background: rgba(10, 18, 28, .82); color: #fff; border-radius: 6px; padding: 14px 16px; backdrop-filter: blur(6px); pointer-events: none; display: grid; gap: 8px }
+.card h3 { margin: 0; font: 600 22px var(--f-display); letter-spacing: .04em; color: #ffb37a }
+.card .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 6px }
+.card .row b { font: 600 clamp(15px, 1.9vw, 22px)/1.15 var(--f-display); text-align: right; font-variant-numeric: tabular-nums; letter-spacing: .02em }
+.card .row span { font-size: 13px; color: #cdd6e0 }
+.card .row i { grid-column: 1 / -1; font-style: normal; font-size: 12px; color: #9fb0c2 }
+.card img.cimg { width: 100%; border-radius: 4px; background: #fff; display: block }
+.card .gantt { display: grid; gap: 4px; font-size: 12px }
+.card .gantt div { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; align-items: center }
+.card .gantt .bar { position: relative; height: 12px; background: rgba(255, 255, 255, .08); border-radius: 2px }
+.card .gantt .bar i { position: absolute; top: 0; bottom: 0; background: #4f8fe8; border-radius: 2px }
+.card .gantt .bar i.fat { background: #ffb37a }
+.card .gantt .axis { display: block; position: relative; height: 14px; font: 11px var(--f-data); color: #9fb0c2; margin-left: calc(9.5em + 8px) }
+.card .gantt .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap }
+.card .gantt .axis span:last-child { transform: translateX(-100%) }
+.card.end { left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%); width: min(70%, 520px); text-align: center; justify-items: center; padding: 22px }
+.card.end img { width: 92px; border-radius: 8px; background: #fff; padding: 6px }
+.card.end h3 { font-size: clamp(26px, 4vw, 40px); color: #fff }
+.card.end p { margin: 0; color: #cdd6e0 }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+.labels div { position: absolute; transform: translate(-50%, -100%); font: 500 12.5px var(--f-body); color: #fff; background: rgba(11, 79, 179, .88); padding: 2px 8px; border-radius: 3px; white-space: nowrap }
+.labels div::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 10px; background: rgba(11, 79, 179, .88) }
+.tools { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end }
+.tools button, .pad button { font: 500 12px var(--f-body); color: var(--stage-ink); background: rgba(8, 12, 16, .7); border: 1px solid rgba(255, 255, 255, .2); border-radius: 4px; padding: 5px 9px; cursor: pointer }
+.tools button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff }
+.keys { position: absolute; left: 10px; bottom: 10px; font: 11.5px/1.6 var(--f-data); color: var(--stage-ink); background: rgba(8, 12, 16, .72); padding: 7px 10px; border-radius: 4px; pointer-events: none }
+.keys b { color: #9fd0ff; font-weight: 500 }
+.pad { position: absolute; left: 10px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 38px); gap: 4px }
+.pad button { height: 34px; padding: 0; font-size: 15px }
+@media (hover: hover) and (pointer: fine) { .pad { display: none } }
+@media not ((hover: hover) and (pointer: fine)) { .keys { display: none } }
+.tip { position: absolute; pointer-events: none; font: 12px/1.45 var(--f-body); color: var(--stage-ink); background: rgba(8, 12, 16, .86); padding: 5px 9px; border-radius: 4px; transform: translate(12px, 12px); white-space: nowrap }
+.rail { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px }
+.rail button.play { font: 600 14px var(--f-body); background: var(--accent); color: #fff; border: 0; border-radius: 4px; padding: 7px 14px; cursor: pointer; white-space: nowrap }
+.rail button.ghost { font: 500 13px var(--f-body); background: none; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 6px 10px; cursor: pointer; white-space: nowrap }
+.rail .time { font: 12.5px var(--f-data); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap }
+.track { position: relative; height: 22px; cursor: pointer }
+.track .base { position: absolute; left: 0; right: 0; top: 9px; height: 4px; background: var(--line); border-radius: 2px }
+.track .fill { position: absolute; left: 0; top: 9px; height: 4px; background: var(--accent); border-radius: 2px; width: 0 }
+.track .tick { position: absolute; top: 5px; width: 2px; height: 12px; background: var(--muted); opacity: .5 }
+@media (max-width: 560px) { .rail { grid-template-columns: auto minmax(0, 1fr) auto } .rail .time { display: none } }
+aside.panel { display: grid; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0; max-height: none }
+.panel h3 { font: 600 12.5px var(--f-body); margin: 0 0 6px; color: var(--muted); letter-spacing: .08em }
+.note { font-size: 12.5px; color: var(--muted); margin: 0 }
+.chapters { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none }
+.chapters button { width: 100%; display: grid; grid-template-columns: 2.2em 1fr auto; gap: 6px; text-align: left; font: 13.5px var(--f-body); background: none; border: 0; border-radius: 4px; padding: 5px 6px; color: var(--ink); cursor: pointer }
+.chapters button:hover { background: var(--accent-soft) }
+.chapters button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 500 }
+.chapters .n { font: 600 14px var(--f-display); color: var(--muted); font-variant-numeric: tabular-nums }
+.chapters .d { font: 11.5px var(--f-data); color: var(--muted) }
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.seg button { flex: 1 1 auto; font: 500 13px var(--f-body); padding: 7px 8px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff }
+.views { display: flex; flex-wrap: wrap; gap: 6px }
+.views button { font: 12.5px var(--f-body); padding: 4px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); cursor: pointer }
+.views button:hover { border-color: var(--accent); color: var(--accent) }
+.tree { display: grid; gap: 1px; max-height: 380px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px }
+.tree .g { display: grid; grid-template-columns: auto 1fr auto auto; gap: 6px; align-items: center; padding: 3px 4px; border-radius: 4px }
+.tree .g[aria-current="true"] { background: var(--accent-soft) }
+.tree .g .nm { font: 13.5px var(--f-body); background: none; border: 0; text-align: left; color: var(--ink); cursor: pointer; padding: 2px 0; min-width: 0 }
+.tree .g .id { font: 11px var(--f-data); color: var(--muted); margin-right: 4px }
+.tree input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px }
+.tree .mini { font: 11.5px var(--f-body); padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); color: var(--muted); cursor: pointer }
+.tree .mini[aria-pressed="true"] { border-color: var(--accent); color: var(--accent) }
+.tree .comps { display: grid; gap: 0; padding: 0 0 4px 28px }
+.tree .comps button { text-align: left; font: 12.5px var(--f-body); background: none; border: 0; color: var(--muted); padding: 2px 4px; border-radius: 3px; cursor: pointer }
+.tree .comps button:hover, .tree .comps button[aria-current="true"] { color: var(--accent); background: var(--accent-soft) }
+.info h4 { margin: 0 0 4px; font: 600 19px var(--f-display); letter-spacing: .02em }
+.info p { margin: 0 0 8px; font-size: 13.5px }
+.tbl { overflow-x: auto }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-weight: 500; color: var(--muted); font-size: 11.5px; letter-spacing: .04em }
+tr.hit td { background: var(--accent-soft) }
+input[type="range"] { width: 100%; accent-color: var(--accent) }
+.big { font: 600 30px/1 var(--f-display); font-variant-numeric: tabular-nums }
+.big small { font: 400 13px var(--f-body); color: var(--muted); margin-left: 4px }
+.dlbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.dlbar .lbl { font: 600 12.5px var(--f-body); color: var(--muted); letter-spacing: .08em; margin-right: 2px }
+.dlbar button { font: 500 13px var(--f-body); color: var(--accent); background: var(--surface); border: 1px solid var(--accent); border-radius: 999px; padding: 5px 13px; cursor: pointer }
+.dlbar button:hover { background: var(--accent-soft) }
+.dlbar .msg { font-size: 12.5px; color: var(--muted) }
+.docview { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-width: 0 }
+.pages { height: min(78vh, 980px); overflow: auto; padding: 14px; display: grid; gap: 14px; justify-items: center; background: var(--bg); border-radius: 6px }
+.pages img { width: min(100%, 860px); height: auto; box-shadow: 0 1px 6px rgba(20, 33, 48, .18); background: #fff }
+.slideview { display: grid; gap: 10px; padding: 12px }
+.slide-main { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #0d141b; border-radius: 4px; overflow: hidden }
+.slide-main img { width: 100%; height: 100%; object-fit: contain; display: block }
+.slide-nav { display: flex; gap: 8px; align-items: center; justify-content: space-between }
+.slide-nav button { font: 500 13px var(--f-body); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 5px 12px; cursor: pointer }
+.slide-nav .n { font: 13px var(--f-data); color: var(--muted); font-variant-numeric: tabular-nums }
+.thumbs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px }
+.thumbs button { flex: 0 0 auto; width: 112px; padding: 0; border: 2px solid transparent; border-radius: 3px; background: none; cursor: pointer }
+.thumbs button[aria-current="true"] { border-color: var(--accent) }
+.thumbs img { width: 100%; display: block; border-radius: 2px }
+.snotes { font-size: 13.5px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; margin: 0 }
+.doclist { display: grid; gap: 4px; max-height: 420px; overflow: auto }
+.doclist button { text-align: left; font: 13px var(--f-body); background: none; border: 0; border-radius: 4px; padding: 4px 6px; color: var(--ink); cursor: pointer }
+.doclist button:hover { background: var(--accent-soft) }
+.review { background: var(--surface); border: 1px dashed var(--warm); border-radius: 6px; padding: 12px 16px; font-size: 12.5px }
+.review h2 { font: 600 16px var(--f-body); margin: 0 0 6px; color: var(--warm) }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1 id="ttl"></h1>
+    <div class="pills" id="pills"></div>
+    <div class="notice" id="notice" hidden></div>
+  </header>
+
+  <nav role="tablist" aria-label="查看方式">
+    <button role="tab" id="tab-tour" aria-selected="true">讲解</button>
+    <button role="tab" id="tab-parts" aria-selected="false">部件</button>
+    <button role="tab" id="tab-explode" aria-selected="false">爆炸图</button>
+    <button role="tab" id="tab-roam" aria-selected="false">漫游</button>
+    <button role="tab" id="tab-film" aria-selected="false">讲解视频</button>
+    <button role="tab" id="tab-doc" aria-selected="false">技术方案</button>
+    <button role="tab" id="tab-ppt" aria-selected="false">讲解 PPT</button>
+  </nav>
+  <div class="dlbar" id="dlbar"><span class="lbl">导出</span></div>
+
+  <section class="bench">
+    <div class="left">
+      <div class="stage" id="stage" tabindex="0" aria-label="三维视图">
+        <div class="loading" id="loading">正在加载三维模型…</div>
+        <video id="film" controls playsinline preload="metadata" hidden></video>
+        <div class="labels" id="labels"></div>
+        <div class="chip" id="chip" hidden><span class="n" id="chipN"></span><span class="t" id="chipT"></span><em class="bdg" id="chipB" hidden></em></div>
+        <div class="card" id="card" hidden></div>
+        <div class="subs" id="subs"></div>
+        <div class="keys" id="keys" hidden></div>
+        <div class="pad" id="pad" hidden>
+          <span></span><button data-k="KeyW" aria-label="前进">▲</button><button data-k="KeyR" aria-label="上升">⤒</button>
+          <button data-k="KeyA" aria-label="左移">◀</button><button data-k="KeyS" aria-label="后退">▼</button><button data-k="KeyD" aria-label="右移">▶</button>
+        </div>
+        <div class="tools" id="tools">
+          <button id="backTour" hidden>回到讲解视角</button>
+          <button id="guardBtn" aria-pressed="false" title="操作侧防护门与翻盖">打开防护门</button>
+          <button id="runBtn" aria-pressed="true" title="设备循环动作">运行</button>
+          <button id="speedBtn" title="动作速度">1×</button>
+          <button id="resetBtn" title="回到初始视角">复位</button>
+        </div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="rail" id="rail">
+        <button class="play" id="playBtn">▶ 播放讲解</button>
+        <span class="time" id="time">00:00 / 00:00</span>
+        <div class="track" id="track"><div class="base"></div><div class="fill" id="fill"></div></div>
+        <button class="ghost" id="muteBtn" aria-pressed="false">静音</button>
+      </div>
+      <div class="docview" id="docview" hidden>
+        <div class="pages" id="pages" hidden></div>
+        <div class="slideview" id="slideview" hidden>
+          <div class="slide-main"><img id="slideImg" alt=""></div>
+          <div class="slide-nav"><button id="slPrev">← 上一页</button><span class="n" id="slN"></span><button id="slNext">下一页 →</button></div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div id="p-tour">
+        <h3>章节</h3>
+        <ol class="chapters" id="chapters"></ol>
+        <p class="note" style="margin-top:8px">播放时可随时拖动画面自由查看，点「回到讲解视角」继续跟随讲解。</p>
+      </div>
+      <div id="p-parts" hidden>
+        <div style="display:grid;gap:10px">
+          <div><h3>其余部件</h3><div class="seg" role="group" aria-label="未选中部件的显示"><button id="othGhost" aria-pressed="true">半透明</button><button id="othShow" aria-pressed="false">正常</button><button id="othHide" aria-pressed="false">隐藏</button></div></div>
+          <div><h3>模块 <span class="note" id="partCount"></span></h3><div class="tree" id="tree"></div></div>
+          <div class="info" id="info"><h4>点选一个模块</h4><p class="note">在列表中选择，或直接点画面中的部件；双击画面飞到该部件。</p></div>
+        </div>
+      </div>
+      <div id="p-explode" hidden>
+        <div style="display:grid;gap:12px">
+          <div><h3>分解程度</h3><div class="big" id="exVal">0<small>%</small></div><input type="range" id="exSlider" min="0" max="100" value="0" aria-label="分解程度"></div>
+          <div class="views"><button id="exOut">一键分解</button><button id="exIn">复原</button><button id="exLab" aria-pressed="true">模块标签：开</button></div>
+          <p class="note">按模块沿各自方向分开；可同时旋转、缩放查看，点选任一模块看说明。</p>
+          <div class="info" id="exInfo"></div>
+        </div>
+      </div>
+      <div id="p-roam" hidden>
+        <div style="display:grid;gap:12px">
+          <div><h3>方式</h3><div class="seg" role="group" aria-label="漫游方式"><button id="nvOrbit" aria-pressed="true">环绕</button><button id="nvWalk" aria-pressed="false">步行</button><button id="nvFly" aria-pressed="false">飞行</button></div></div>
+          <div><h3>视角</h3><div class="views" id="views"></div></div>
+          <div><h3>移动速度</h3><input type="range" id="spd" min="0.3" max="3" step="0.1" value="1" aria-label="移动速度"></div>
+          <p class="note" id="roamNote"></p>
+        </div>
+      </div>
+      <div id="p-doc" hidden>
+        <h3 id="docTitle">技术方案</h3>
+        <p class="note" id="docMeta"></p>
+        <div class="doclist" id="doclist" style="margin-top:8px"></div>
+      </div>
+      <div id="p-ppt" hidden>
+        <h3 id="pptTitle">讲解 PPT</h3>
+        <p class="note" id="pptMeta"></p>
+        <h3 style="margin-top:12px">本页讲解词</h3>
+        <p class="snotes" id="snotes"></p>
+      </div>
+      <div id="p-film" hidden>
+        <h3>视频章节</h3>
+        <ol class="chapters" id="filmChapters"></ol>
+        <p class="note" id="filmNote" style="margin-top:8px"></p>
+      </div>
+    </aside>
+  </section>
+  <div class="review" id="review" hidden></div>
+</div>
+
+<script src="data/model.js"></script>
+<script src="data/env.js"></script>
+<script>
+window.EXPL_MODE = 'deliver';
+window.EXPL = {"title": "LT-PF600 全自动培养皿灌装线", "subtitle": "龙腾自动化 · 培养基平皿自动灌装 · 三维展示（方案示意）", "pills": [["产品", "培养基平皿"], ["产能", "约 1,200 皿/h"], ["节拍", "约 3 s"], ["工艺", "分皿 · 灌装 · 干燥 · 叠皿"], ["检测", "过程监测"]], "base": "data/", "logo": "data/logo.jpg", "env": {"tone": "neutral", "exposure": 0.85, "intensity": 0.9, "key": 1.8, "background": "#cfd6de", "fogNear": 12, "fogFar": 30}, "home": {"name": "总览", "p": [-1.5, 2.6, 4.4], "t": [2.0, 0.95, 0.7]}, "explodeView": {"p": [-2.4, 3.7, 6.2], "t": [2.0, 1.25, 0.7]}, "fronts": ["G03_doors", "G12_front", "G14_front"], "specNote": "方案示意，以最终确认图纸为准。", "tour": {"_note": "公开版镜头：沿用 pf600_LT 机位；card 内容按语言取自 content.py。", "lens": 28, "segments": {"s01": {"from": {"p": [-1.5, 2.6, 4.4], "t": [2.0, 0.95, 0.7]}, "to": {"p": [0.9, 2.9, 5.0], "t": [2.1, 0.95, 0.7]}}, "s03": {"from": {"p": [-0.6, 2.25, 2.4], "t": [0.5, 1.3, 0.7]}, "to": {"p": [0.78, 1.42, 1.72], "t": [0.86, 0.98, 0.7]}, "focus": ["G03", "G04", "G05", "G15"], "lens": 30, "open": true}, "s04": {"from": {"p": [1.05, 1.62, 1.55], "t": [1.12, 0.97, 0.7]}, "to": {"p": [1.7, 1.62, 1.55], "t": [1.6, 0.97, 0.7]}, "focus": ["G05", "G06", "G07", "G08", "G09", "G15"], "lens": 32, "open": true}, "s06": {"from": {"p": [1.75, 1.62, 1.75], "t": [2.05, 0.97, 0.4]}, "to": {"p": [3.9, 2.0, 2.2], "t": [2.7, 0.95, 0.65]}, "focus": ["G10", "G11", "G12", "G15"], "lens": 28, "open": true}, "s07": {"from": {"p": [4.45, 1.85, 2.15], "t": [3.55, 1.05, 0.95]}, "to": {"p": [4.75, 1.85, 1.15], "t": [3.7, 1.0, 0.8]}, "focus": ["G13", "G14", "G15"], "lens": 32, "open": true}, "s08": {"from": {"p": [2.35, 1.6, 2.3], "t": [1.7, 1.42, 1.36]}, "to": {"p": [3.3, 1.2, 2.6], "t": [2.75, 0.6, 1.22]}, "lens": 30}, "s09": {"from": {"p": [-1.9, 3.3, 5.1], "t": [2.0, 1.1, 0.7]}, "to": {"p": [5.7, 3.5, 4.6], "t": [2.0, 1.1, 0.7]}, "explode": [0, 1], "lens": 26}, "s13": {"from": {"p": [-1.5, 2.6, 4.4], "t": [2.0, 0.95, 0.7]}, "to": {"p": [-1.1, 2.45, 4.6], "t": [2.0, 0.95, 0.7]}}}, "cards": {"ability": {"title": "能力要点", "items": [["产品", "培养基平皿", "一次性带盖培养皿"], ["产能", "约 1,200 皿/h", "节拍约 3 s"], ["关键工艺", "分皿 · 揭盖 · 灌装 · 回盖", "洁净层流 · 干燥输送 · 自动叠皿"], ["检测", "过程监测", "无皿不灌 · 缺盖报警"]]}, "inspect": {"title": "过程监测", "items": [["灌装前", "无皿不灌", "皿到位、盖已移开才灌装"], ["干燥段", "逐皿查盖", "缺盖报警"], ["供液", "液位监测", "液位低时报警"], ["批次", "全程记录", "数量 · 时间 · 报警"]]}, "end": {"title": "龙腾 LT-PF600", "items": [["", "全自动培养皿灌装线", "分皿 · 灌装 · 洁净干燥 · 叠皿"]]}}, "presets": [{"name": "总览", "p": [-1.5, 2.6, 4.4], "t": [2.0, 0.95, 0.7]}, {"name": "操作侧", "p": [2.0, 1.55, 4.2], "t": [2.0, 1.0, 0.7]}, {"name": "俯视", "p": [2.0, 6.0, 0.72], "t": [2.0, 0.9, 0.7]}, {"name": "供皿与分皿", "p": [-0.9, 1.95, 2.3], "t": [0.55, 1.25, 0.7]}, {"name": "灌装区", "p": [1.2, 1.24, 1.3], "t": [1.28, 0.98, 0.7]}, {"name": "洁净干燥", "p": [3.95, 2.35, 2.35], "t": [2.7, 0.95, 0.65]}, {"name": "叠皿出料", "p": [4.65, 1.75, 0.95], "t": [3.66, 1.05, 0.8]}, {"name": "背面", "p": [2.0, 2.2, -3.0], "t": [2.0, 1.0, 0.7]}]}, "cards": {"ability": {"title": "能力要点", "items": [["产品", "培养基平皿", "一次性带盖培养皿"], ["产能", "约 1,200 皿/h", "节拍约 3 s"], ["关键工艺", "分皿 · 揭盖 · 灌装 · 回盖", "洁净层流 · 干燥输送 · 自动叠皿"], ["检测", "过程监测", "无皿不灌 · 缺盖报警"]]}, "inspect": {"title": "过程监测", "items": [["灌装前", "无皿不灌", "皿到位、盖已移开才灌装"], ["干燥段", "逐皿查盖", "缺盖报警"], ["供液", "液位监测", "液位低时报警"], ["批次", "全程记录", "数量 · 时间 · 报警"]]}, "end": {"title": "龙腾 LT-PF600", "items": [["", "全自动培养皿灌装线", "分皿 · 灌装 · 洁净干燥 · 叠皿"]]}}, "groups": [{"id": "G01", "node": "G01_FRAME", "title": "机架与台面", "func": "不锈钢机架与台面，便于清洁。", "explode": [0, -0.45, 0], "specs_key": "", "comps": [], "badge": ""}, {"id": "G02", "node": "G02_ELEC", "title": "控制与人机界面", "func": "PLC 与触摸屏，配方与批次记录，安全联锁与急停。", "explode": [0, -0.15, 0.6], "specs_key": "", "comps": [], "badge": ""}, {"id": "G03", "node": "G03_CAROUSEL_IN", "title": "多列供皿转盘", "func": "多列转盘连续供皿，运行中可补皿。", "explode": [-0.75, 0.25, 0], "specs_key": "", "comps": [], "badge": ""}, {"id": "G04", "node": "G04_ESCAPE", "title": "底部分皿", "func": "从皿堆底部逐个分皿，防止双皿。", "explode": [0, -0.3, 0.55], "specs_key": "", "comps": [], "badge": ""}, {"id": "G05", "node": "G05_PROC_CONV", "title": "步进输送", "func": "灌装工序同步步进输送。", "explode": [0, -0.12, 0.42], "specs_key": "", "comps": [], "badge": ""}, {"id": "G06", "node": "G06_LID_OFF", "title": "自动揭盖", "func": "提起盖子，盖子随行输送。", "explode": [0, 0.45, -0.15], "specs_key": "", "comps": [], "badge": ""}, {"id": "G07", "node": "G07_FILL", "title": "定量灌装", "func": "伺服蠕动泵定量灌装，恒温供液，回吸防滴。", "explode": [0, 0.3, 0.7], "specs_key": "", "comps": [], "badge": ""}, {"id": "G08", "node": "G08_LID_ON", "title": "自动回盖", "func": "灌装后放回同一个盖子。", "explode": [0, 0.45, -0.15], "specs_key": "", "comps": [], "badge": ""}, {"id": "G09", "node": "G09_MENISCUS", "title": "轻拍整平", "func": "轻拍让培养基铺满皿底。", "explode": [0, -0.25, 0.55], "specs_key": "", "comps": [], "badge": ""}, {"id": "G10", "node": "G10_LID_SHIFT", "title": "干燥揭盖与查盖", "func": "干燥段半开盖、逐皿查盖，出口前回盖。", "explode": [0, 0.35, -0.45], "specs_key": "", "comps": [], "badge": ""}, {"id": "G11", "node": "G11_DRY_CONV", "title": "蛇形干燥输送", "func": "多道蛇形输送，平板在洁净风下干燥。", "explode": [0, 0.06, 0], "specs_key": "", "comps": [], "badge": ""}, {"id": "G12", "node": "G12_HOOD", "title": "洁净层流罩与防护", "func": "灌装区和干燥段在洁净层流防护下；分段透明防护罩带安全开关。", "explode": [0, 0.8, 0], "specs_key": "", "comps": [], "badge": ""}, {"id": "G13", "node": "G13_STACKER", "title": "自动叠皿", "func": "平板自动定数叠堆。", "explode": [0.3, 0.1, 0.55], "specs_key": "", "comps": [], "badge": ""}, {"id": "G14", "node": "G14_CAROUSEL_OUT", "title": "出料转盘", "func": "整堆送入出料转盘，成批取出。", "explode": [0.7, 0.15, -0.15], "specs_key": "", "comps": [], "badge": ""}, {"id": "G15", "node": "G15_DISHES", "title": "培养皿与平板", "func": "一次性带盖培养皿，灌装后成为培养基平皿。", "explode": [0, 0.22, 0], "specs_key": "", "comps": [], "badge": ""}], "specs": {}, "narration": {"audio": "data/narration_zh.mp3", "total": 100.844, "segments": [{"id": "s01", "chapter": "整线总览", "t0": 0.0, "t1": 17.458, "cues": [{"t0": 0.15, "t1": 9.378, "text": "这是龙腾 LT-PF600 全自动培养皿灌装线，把一次性带盖培养皿自动灌装成培养基平皿。"}, {"t0": 9.428, "t1": 17.276, "text": "从供皿到叠皿收料，一条线连续完成，产能约每小时 1,200 皿，节拍约 3 秒。"}], "explode": false, "badge": ""}, {"id": "s03", "chapter": "自动供皿与分皿", "t0": 18.158, "t1": 27.97, "cues": [{"t0": 18.308, "t1": 26.42, "text": "多列转盘连续供皿，补皿不停机；底部机构从皿堆最下面逐个分皿，送入灌装工序。"}], "explode": false, "badge": ""}, {"id": "s04", "chapter": "揭盖 · 灌装 · 回盖", "t0": 28.67, "t1": 44.808, "cues": [{"t0": 28.82, "t1": 38.732, "text": "揭盖、灌装、回盖同步完成：盖子提起后随行，伺服蠕动泵定量灌装，结束回吸防滴，再放回同一个盖子。"}, {"t0": 40.258, "t1": 44.386, "text": "回盖后轻拍一下，让培养基铺满皿底。"}], "explode": false, "badge": ""}, {"id": "s06", "chapter": "洁净层流防护与干燥输送", "t0": 45.508, "t1": 55.536, "cues": [{"t0": 45.658, "t1": 54.418, "text": "灌装区和干燥段在洁净层流防护下；平板半开盖经多道蛇形输送干燥，出口前自动回盖。"}], "explode": false, "badge": ""}, {"id": "s07", "chapter": "自动叠皿", "t0": 56.236, "t1": 63.736, "cues": [{"t0": 56.386, "t1": 62.122, "text": "回盖后的平板自动叠堆，整堆送入出料转盘，成批取出。"}], "explode": false, "badge": ""}, {"id": "s08", "chapter": "过程监测", "t0": 64.436, "t1": 79.71, "cues": [{"t0": 64.586, "t1": 72.362, "text": "过程监测贯穿全线：无皿不灌、缺盖报警，干燥段逐皿查盖，培养基液位低时报警。"}, {"t0": 75.424, "t1": 78.832, "text": "每批记录数量、时间和报警。"}], "explode": false, "badge": ""}, {"id": "s09", "chapter": "功能模块", "t0": 80.41, "t1": 88.23, "cues": [{"t0": 80.56, "t1": 87.232, "text": "整线由供皿、分皿、灌装、洁净干燥、叠皿出料等功能模块组成。"}], "explode": true, "badge": ""}, {"id": "s13", "chapter": "结束", "t0": 88.93, "t1": 100.244, "cues": [{"t0": 89.08, "t1": 94.468, "text": "以上是龙腾 LT-PF600 全自动培养皿灌装线。"}, {"t0": 94.518, "t1": 98.91, "text": "三维图为方案示意，以最终确认的图纸为准。"}], "explode": false, "badge": ""}]}, "model": {"global": "glb"}, "hdr": {"global": "hdr"}};
+</script>
+<script src="data/three.js"></script>
+<script type="module">
+const THREE = window.__THREE.webgpu;
+const { GLTFLoader } = window.__THREE;
+const { HDRLoader } = window.__THREE;
+const { OrbitControls } = window.__THREE;
+
+const C = window.EXPL;
+const REVIEW = window.EXPL_MODE !== 'deliver';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const ease = (f) => f * f * (3 - 2 * f);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fovOf = (lens) => 2 * Math.atan(10.125 / lens) * 180 / Math.PI;     // 36 mm sensor width, 16:9
+
+$('ttl').innerHTML = `${esc(C.title)}<small>${esc(C.subtitle)}</small>`;
+for (const [k, v] of C.pills || []) $('pills').insertAdjacentHTML('beforeend', `<span class="pill">${esc(k)} <b>${esc(v)}</b></span>`);
+const BDG = (b) => (b ? ` <em class="bdg">${esc(b)}</em>` : '');      // optional revision badge on chapters / modules (generic; absent = no badge)
+if (C.notice) { const nb = $('notice'), n = typeof C.notice === 'string' ? { text: C.notice } : C.notice; nb.innerHTML = `${n.label ? `<em class="bdg">${esc(n.label)}</em>` : ''}${esc(n.text)}`; nb.hidden = false; }
+if (REVIEW && C.review) { $('review').hidden = false; $('review').innerHTML = C.review; }
+
+/* ================= data ================= */
+async function fetchBin(src) {
+  if (src && src.global) {                    // local package: assets/*.js define window.__B64[name] (works from file://)
+    const s = (window.__B64 || {})[src.global]; if (!s) throw new Error('缺少数据文件 ' + src.global);
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer;
+    const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer;
+  }
+  if (typeof src === 'string') { const r = await fetch(src); if (!r.ok) throw new Error(src + ' ' + r.status); return r.arrayBuffer(); }
+  const parts = await Promise.all(src.map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })));
+  const s = parts.map((p) => p.b64).join('');
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer;
+  const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer;
+}
+const blobs = new Map();      // single-file build: {global:name} -> blob: URL, decoded on first use; a plain path is returned as is
+function srcURL(src, type) {
+  if (!src || typeof src === 'string') return Promise.resolve(src);
+  if (!blobs.has(src.global)) blobs.set(src.global, fetchBin(src).then((b) => URL.createObjectURL(new Blob([b], { type: type || src.type || '' }))));
+  return blobs.get(src.global);
+}
+
+/* ================= three ================= */
+const stage = $('stage');
+let renderer, scene, camera, controls, root, mixer, tmixer = null, clock = new THREE.Clock();
+const groups = {};        // gid -> {node, meta, meshes:[], center:Vector3}
+const FIXED = C.fixedGroups || ['G15'];   // groups that stay visible in 'hide others' and get no explode label
+const meshInfo = new Map(); // mesh -> {orig, gid, comp}
+let ghostMat, hiMats = new Map();
+let explodeNow = 0, explodeTarget = 0;
+
+async function init() {
+  renderer = new THREE.WebGPURenderer({ antialias: true });
+  await renderer.init();
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.toneMapping = C.env.tone === 'neutral' ? THREE.NeutralToneMapping : THREE.AgXToneMapping; renderer.toneMappingExposure = C.env.exposure ?? 1.0;
+  renderer.shadowMap.enabled = true;
+  stage.prepend(renderer.domElement);
+  scene = new THREE.Scene();
+  const bg = new THREE.Color(C.env.background || '#c9d0d8');
+  scene.background = bg; scene.fog = new THREE.Fog(bg, C.env.fogNear ?? 14, C.env.fogFar ?? 34);
+  camera = new THREE.PerspectiveCamera(fovOf(C.tour.lens || 28), 16 / 9, 0.02, 200);
+  camera.position.fromArray(C.home.p);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.fromArray(C.home.t); controls.enableDamping = true; controls.screenSpacePanning = true;
+  controls.minDistance = 0.15; controls.maxDistance = 30; controls.maxPolarAngle = Math.PI * 0.495;
+
+  const [hdrBuf, glbBuf] = await Promise.all([fetchBin(C.hdr), fetchBin(C.model)]);
+  const hd = new HDRLoader().parse(hdrBuf);
+  const env = new THREE.DataTexture(hd.data, hd.width, hd.height, THREE.RGBAFormat, hd.type);
+  env.colorSpace = THREE.LinearSRGBColorSpace; env.minFilter = env.magFilter = THREE.LinearFilter; env.generateMipmaps = false;
+  env.flipY = true; env.needsUpdate = true; env.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = env; scene.environmentIntensity = C.env.intensity ?? 1;
+  const key = new THREE.DirectionalLight(0xfff6ea, C.env.key ?? 1.6);
+  const SH = C.env.shadow || {}, kc = SH.center || [2, 0.9, 0.7], ko = SH.offset || [-0.8, 5.1, 2.9], kh = SH.half || 3.5;   // shadow frustum (large lines: wider half-size)
+  key.position.set(kc[0] + ko[0], kc[1] + ko[1], kc[2] + ko[2]); key.target.position.fromArray(kc); key.castShadow = true;
+  key.shadow.mapSize.set(SH.map || 2048, SH.map || 2048); Object.assign(key.shadow.camera, { left: -kh, right: kh, top: kh, bottom: -kh, near: 0.5, far: SH.far || 14 });
+  key.shadow.bias = -0.0004; scene.add(key, key.target);
+
+  const gltf = await new GLTFLoader().parseAsync(glbBuf, C.base || 'data/');
+  root = gltf.scene; scene.add(root);
+  ghostMat = new THREE.MeshStandardMaterial({ color: 0xa8b6c6, transparent: true, opacity: 0.07, depthWrite: false, roughness: 0.6 });
+  for (const g of C.groups) groups[g.id] = { meta: g, node: root.getObjectByName(g.node), meshes: [], comps: {} };
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (/pc_clear|dish_ps|glass|water/.test(m.name)) {
+      m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide;
+      m.opacity = { pc_clear: 0.13, dish_ps: 0.26, glass: 0.22, water: 0.35 }[m.name] ?? 0.2; m.roughness = 0.05;
+    }
+    if (m.name === 'agar') { m.transparent = true; m.opacity = 0.92; m.roughness = 0.08; }
+    if (m.name.startsWith('screen')) m.emissiveIntensity = 1.4;
+    o.castShadow = !m.transparent; o.receiveShadow = true;
+    let p = o, gid = null, comp = null;
+    while (p) { const u = p.userData || {}; if (!comp && u.c) comp = { name: u.c, node: p }; if (u.g && u.title) { gid = u.g; break; } p = p.parent; }
+    meshInfo.set(o, { orig: m, gid, comp });
+    if (gid && groups[gid]) { groups[gid].meshes.push(o); if (comp) (groups[gid].comps[comp.name] ||= []).push(o); }
+  });
+  const box = new THREE.Box3();
+  for (const g of Object.values(groups)) { box.setFromObject(g.node); g.center = box.getCenter(new THREE.Vector3()); g.size = box.getSize(new THREE.Vector3()); }
+  const clip = gltf.animations.find((a) => a.name === 'cycle');
+  if (clip) { mixer = new THREE.AnimationMixer(root); mixer.clipAction(clip).play(); }
+  const tclip = gltf.animations.find((a) => a.name === 'tour');   // optional: clip timed to the narration (driven by narration time on the tour tab and in capture)
+  if (tclip) { tmixer = new THREE.AnimationMixer(root); tmixer.clipAction(tclip).play(); }
+  $('loading').remove();
+  buildTour(); buildParts(); buildRoam();
+  setTab(location.hash.slice(1) || 'tour');
+  resize(); renderer.setAnimationLoop(tick);
+  if (REVIEW) window.__capture = {
+    // deterministic frame stepping for recording the tour (film): fixed render size, narration time t
+    setup(w, h) { renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); setTab('tour'); if (playing) togglePlay(); capturing = true; },
+    frame(t) { curT = t; tourCam = true; if (tmixer) tmixer.setTime(t); else if (mixer) mixer.setTime(t); updateTour(false); explodeNow = explodeTarget; applyExplode(); renderer.render(scene, camera); return renderer.domElement; },
+    total: TL.total,
+  };
+  const qs = new URLSearchParams(location.search);
+  if (REVIEW && qs.get('capture')) {          // headless recording: ?capture=1&fps=24&dir=film&w=1920&h=1080
+    const fps = +(qs.get('fps') || 24), dir = qs.get('dir') || 'film', N = Math.ceil(TL.total * fps) + 1;
+    window.__capture.setup(+(qs.get('w') || 1920), +(qs.get('h') || 1080));
+    (async () => {
+      let pend = [];
+      for (let i = +(qs.get('from') || 0); i < N; i++) {
+        const c = window.__capture.frame(i / fps); const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.93));
+        pend.push(fetch(`/frame?n=${i}&dir=${dir}`, { method: 'POST', body: b }));
+        if (pend.length >= 8) { await Promise.all(pend); pend = []; }
+        if (i % 48 === 0) document.title = `CAP ${i}/${N}`;
+      }
+      await Promise.all(pend); document.title = 'CAPTURE_DONE';
+      fetch(`/frame?n=999999&dir=${dir}_done`, { method: 'POST', body: new Blob(['done']) });
+    })();
+  }
+  if (REVIEW) window.__pf = { THREE, renderer, camera, controls, scene, root, groups, setTab, seek, mixer, tmixer, get flight() { return flight; }, set flight(v) { flight = v; } };
+}
+
+function resize() {
+  if (capturing) return;
+  const r = stage.getBoundingClientRect(); if (!r.width) return;
+  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+new ResizeObserver(() => renderer && camera && resize()).observe(stage);
+
+/* ----- appearance: ghost / hide / highlight ----- */
+let lookState = { focus: null, hide: [], othMode: 'ghost', sel: null, selComp: null }, frontsOpen = false;
+function applyLook() {
+  const { focus, hide, othMode, sel, selComp } = lookState;
+  for (const nm of C.fronts || []) { const n = root.getObjectByName(nm); if (n) n.visible = !frontsOpen; }
+  for (const [gid, g] of Object.entries(groups)) {
+    g.node.visible = !hide.includes(gid) && !(sel && othMode === 'hide' && gid !== sel && !FIXED.includes(gid));
+  }
+  for (const [o, info] of meshInfo) {
+    let mat = info.orig;
+    const inFocus = !focus || focus.includes(info.gid) || !info.gid;
+    let ghost = !inFocus;
+    if (sel && othMode === 'ghost' && info.gid !== sel && info.gid) ghost = true;
+    if (sel && selComp && info.gid === sel && (!info.comp || info.comp.name !== selComp)) ghost = othMode === 'ghost';
+    if (ghost) mat = ghostMat;
+    else if (sel && info.gid === sel && (!selComp || (info.comp && info.comp.name === selComp))) mat = hiOf(info.orig);
+    o.material = mat; o.castShadow = !mat.transparent;
+  }
+}
+function hiOf(m) {
+  if (hiMats.has(m)) return hiMats.get(m);
+  const h = m.clone(); if (h.emissive) { h.emissive = new THREE.Color(0x1c64d8); h.emissiveIntensity = 0.35; }
+  hiMats.set(m, h); return h;
+}
+
+/* ----- explode ----- */
+function setExplode(f, instant) { explodeTarget = clamp(f, 0, 1); if (instant) explodeNow = explodeTarget; }
+function applyExplode() {
+  explodeNow += (explodeTarget - explodeNow) * 0.12; if (Math.abs(explodeTarget - explodeNow) < 1e-4) explodeNow = explodeTarget;
+  for (const g of Object.values(groups)) { const v = g.meta.explode; g.node.position.set(v[0] * explodeNow, v[1] * explodeNow, v[2] * explodeNow); }
+}
+const lab = $('labels'); let showLabels = true;
+function drawLabels() {
+  const want = (tab === 'explode' && showLabels && explodeNow > 0.25) || (tab === 'tour' && TL.segAt(curT)?.explode && explodeNow > 0.4);
+  if (!want) { if (lab.childElementCount) lab.innerHTML = ''; return; }
+  if (!lab.childElementCount) for (const g of Object.values(groups)) if (!FIXED.includes(g.meta.id)) lab.insertAdjacentHTML('beforeend', `<div data-g="${g.meta.id}">${esc(g.meta.title)}${BDG(g.meta.badge)}</div>`);
+  const r = stage.getBoundingClientRect(), v = new THREE.Vector3();
+  for (const d of lab.children) {
+    const g = groups[d.dataset.g], e = g.meta.explode;
+    v.set(g.center.x + e[0] * explodeNow, g.center.y + g.size.y / 2 + e[1] * explodeNow + 0.05, g.center.z + e[2] * explodeNow).project(camera);
+    const vis = v.z < 1 && g.node.visible;
+    d.style.display = vis ? '' : 'none'; d.style.left = ((v.x + 1) / 2 * r.width) + 'px'; d.style.top = ((1 - v.y) / 2 * r.height) + 'px';
+  }
+}
+
+/* ================= narration timeline ================= */
+const audio = new Audio(); audio.preload = 'auto'; audio.src = C.narration.audio;
+const TL = {
+  segs: C.narration.segments, total: C.narration.total,
+  segAt(t) { let s = this.segs[0]; for (const x of this.segs) if (t >= x.t0) s = x; return s; },
+};
+let curT = 0, tourCam = true, playing = false, capturing = false;
+function buildTour() {
+  $('chapters').innerHTML = TL.segs.map((s, i) => `<li><button data-i="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.chapter)}${BDG(s.badge)}</span><span class="d">${fmt(s.t0)}</span></button></li>`).join('');
+  $('chapters').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) seek(TL.segs[+b.dataset.i].t0 + 0.01, true); });
+  $('track').insertAdjacentHTML('beforeend', TL.segs.slice(1).map((s) => `<span class="tick" style="left:${(s.t0 / TL.total * 100).toFixed(2)}%"></span>`).join(''));
+  $('time').textContent = `00:00 / ${fmt(TL.total)}`;
+}
+function seek(t, play) {
+  curT = clamp(t, 0, TL.total); try { audio.currentTime = curT; } catch (e) {}
+  tourCam = true; $('backTour').hidden = true;
+  if (play && !playing) togglePlay();
+  updateTour(true);
+}
+$('track').addEventListener('pointerdown', (e) => {
+  const r = $('track').getBoundingClientRect();
+  const go = (ev) => seek((ev.clientX - r.left) / r.width * TL.total, false);
+  go(e); const mv = (ev) => go(ev), up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
+let audioOK = true, simStart = 0;
+audio.addEventListener('error', () => { audioOK = false; });
+audio.addEventListener('ended', () => { playing = false; $('playBtn').textContent = '▶ 重新播放'; });
+function togglePlay() {
+  if (tab !== 'tour') setTab('tour');
+  if (playing) { audio.pause(); playing = false; $('playBtn').textContent = '▶ 继续讲解'; return; }
+  if (curT >= TL.total - 0.05) seek(0, false);
+  playing = true; $('playBtn').textContent = '❚❚ 暂停';
+  simStart = performance.now() / 1000 - curT;
+  if (audioOK) audio.play().catch(() => { audioOK = false; simStart = performance.now() / 1000 - curT; });
+}
+$('playBtn').addEventListener('click', togglePlay);
+$('muteBtn').addEventListener('click', () => { audio.muted = !audio.muted; $('muteBtn').setAttribute('aria-pressed', audio.muted); $('muteBtn').textContent = audio.muted ? '取消静音' : '静音'; });
+$('backTour').addEventListener('click', () => { tourCam = true; $('backTour').hidden = true; });
+
+const vA = new THREE.Vector3(), vB = new THREE.Vector3();
+function poseAt(seg, f) {
+  const T = C.tour.segments[seg.id] || {}; const fr = T.from || C.home, to = T.to || fr, e = ease(clamp(f, 0, 1));
+  return { p: fr.p.map((x, i) => x + (to.p[i] - x) * e), t: fr.t.map((x, i) => x + (to.t[i] - x) * e), lens: T.lens || C.tour.lens || 28 };
+}
+let lastSegId = null, cardFor = null;
+function updateTour(force) {
+  const seg = TL.segAt(curT), i = TL.segs.indexOf(seg), T = C.tour.segments[seg.id] || {};
+  const dur = Math.max(0.5, (TL.segs[i + 1]?.t0 ?? TL.total) - seg.t0), f = (curT - seg.t0) / dur;
+  if (tourCam) {
+    let P = poseAt(seg, f);
+    const blend = 1.4, dt = curT - seg.t0;
+    if (i > 0 && dt < blend) {
+      const prev = TL.segs[i - 1], Q = poseAt(prev, 1), b = ease(dt / blend);
+      P = { p: Q.p.map((x, k) => x + (P.p[k] - x) * b), t: Q.t.map((x, k) => x + (P.t[k] - x) * b), lens: Q.lens + (P.lens - Q.lens) * b };
+    }
+    camera.position.fromArray(P.p); controls.target.fromArray(P.t); camera.fov = fovOf(P.lens); camera.updateProjectionMatrix(); camera.lookAt(controls.target);
+  }
+  if (seg.id !== lastSegId || force) {
+    lastSegId = seg.id;
+    lookState = { ...lookState, focus: T.focus || null, hide: T.hide || [], sel: null, selComp: null };
+    frontsOpen = !!T.open; syncGuardBtn();
+    applyLook();
+    $('chip').hidden = false; $('chipN').textContent = String(i + 1).padStart(2, '0'); $('chipT').textContent = seg.chapter; $('chipB').hidden = !seg.badge; $('chipB').textContent = seg.badge || '';
+    for (const b of $('chapters').querySelectorAll('button')) b.setAttribute('aria-current', +b.dataset.i === i);
+    showCard(T.card);
+  }
+  const ex = T.explode; setExplode(ex ? ex[0] + (ex[1] - ex[0]) * ease(clamp(f / 0.55, 0, 1)) : 0, true);
+  const cue = (seg.cues || []).find((c) => curT >= c.t0 && curT < c.t1 + 0.25);
+  const txt = cue ? cue.text : '';
+  if ($('subs').dataset.t !== txt) { $('subs').dataset.t = txt; $('subs').innerHTML = txt ? `<span>${esc(txt)}</span>` : ''; }
+  $('fill').style.width = (curT / TL.total * 100) + '%';
+  $('time').textContent = `${fmt(curT)} / ${fmt(TL.total)}`;
+}
+function showCard(k) {
+  const el = $('card'); if (cardFor === k) return; cardFor = k;
+  if (!k || !C.cards[k]) { el.hidden = true; el.className = 'card'; return; }
+  const c = C.cards[k]; el.hidden = false; el.className = 'card' + (k === 'end' ? ' end' : '');
+  if (k === 'end') { el.innerHTML = `${C.logo ? `<img src="${esc(C.logo)}" alt="">` : ''}<h3>${esc(c.title)}</h3>${c.items.map((r) => `<p>${esc(r[1])}</p><p>${esc(r[2])}</p>`).join('')}`; return; }
+  if (c.gantt) {
+    const W = c.total;
+    el.innerHTML = `<h3>${esc(c.title)}</h3><div class="gantt">${c.gantt.map((g) => `<div><span>${esc(g[0])}</span><span class="bar"><i class="${/FAT|SAT/.test(g[0]) ? 'fat' : ''}" style="left:${g[1] / W * 100}%;width:${Math.max(2, g[2] / W * 100)}%"></i></span></div>`).join('')}<div class="axis">${[...Array(Math.floor((W - 3) / 5) + 1).keys()].map((k) => `<span style="left:${k * 5 / W * 100}%">${k * 5}</span>`).join('')}<span style="left:100%">${W} 周</span></div></div>`;
+    return;
+  }
+  el.innerHTML = `<h3>${esc(c.title)}</h3>${c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : ''}${c.items.map((r) => `<div class="row"><span>${esc(r[0])}</span><b>${esc(r[1])}</b>${r[2] ? `<i>${esc(r[2])}</i>` : ''}</div>`).join('')}`;
+}
+
+/* ================= parts ================= */
+function buildParts() {
+  const tree = $('tree'); let nComp = 0;
+  tree.innerHTML = C.groups.map((g) => {
+    const comps = g.comps || []; nComp += comps.length;
+    return `<div class="g" data-g="${g.id}"><input type="checkbox" checked aria-label="显示 ${esc(g.title)}" data-vis="${g.id}"><button class="nm" data-sel="${g.id}"><span class="id">${g.id.slice(1)}</span>${esc(g.title)}${BDG(g.badge)}</button><button class="mini" data-iso="${g.id}" aria-pressed="false">单独</button><span></span></div><div class="comps" data-cg="${g.id}" hidden>${comps.map((c) => `<button data-comp="${esc(c)}" data-cgid="${g.id}">${esc(c)}</button>`).join('')}</div>`;
+  }).join('');
+  $('partCount').textContent = `${C.groups.length} 个模块`;
+  tree.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-sel]'), c = e.target.closest('[data-comp]'), so = e.target.closest('[data-iso]');
+    if (s) selectPart(s.dataset.sel, null, true);
+    if (c) selectPart(c.dataset.cgid, c.dataset.comp, true);
+    if (so) {
+      const on = so.getAttribute('aria-pressed') !== 'true';
+      for (const b of tree.querySelectorAll('[data-iso]')) b.setAttribute('aria-pressed', 'false');
+      so.setAttribute('aria-pressed', on);
+      for (const cb of tree.querySelectorAll('[data-vis]')) cb.checked = !on || cb.dataset.vis === so.dataset.iso;
+      syncVis(); if (on) selectPart(so.dataset.iso, null, true);
+    }
+  });
+  tree.addEventListener('change', (e) => { if (e.target.dataset.vis) syncVis(); });
+  const oth = { othGhost: 'ghost', othShow: 'show', othHide: 'hide' };
+  for (const id of Object.keys(oth)) $(id).addEventListener('click', () => {
+    for (const k of Object.keys(oth)) $(k).setAttribute('aria-pressed', k === id);
+    lookState.othMode = oth[id]; applyLook();
+  });
+}
+function syncVis() { lookState.hide = [...$('tree').querySelectorAll('[data-vis]')].filter((c) => !c.checked).map((c) => c.dataset.vis); applyLook(); }
+function specRows(g) { return (C.specs[g.specs_key] || []); }
+function partInfoHTML(gid, comp) {
+  const g = groups[gid].meta, rows = specRows(g);
+  const hit = (r) => comp && (comp.includes(r.part) || r.part.includes(comp.split(/[（(＋]/)[0]));
+  return `<h4>${esc(comp || g.title)}${comp ? '' : BDG(g.badge)}</h4>${comp ? `<p class="note">${esc(g.title)}${BDG(g.badge)}</p>` : ''}<p>${esc(g.func)}</p>` +
+    (rows.length ? `<div class="tbl"><table><thead><tr><th>零件</th><th>规格</th><th>材料与工艺</th><th>数量</th></tr></thead><tbody>${rows.map((r) => `<tr class="${hit(r) ? 'hit' : ''}"><td>${esc(r.part)}</td><td>${esc(r.spec)}</td><td>${esc(r.mat)}</td><td>${esc(r.qty)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:6px">${esc(C.specNote ?? '方案阶段规格，详细设计时按皿样与载荷核算。')}</p>` : '');
+}
+function selectPart(gid, comp, fly) {
+  lookState.sel = gid; lookState.selComp = comp; applyLook();
+  for (const el of $('tree').querySelectorAll('.g')) el.setAttribute('aria-current', el.dataset.g === gid);
+  for (const el of $('tree').querySelectorAll('.comps')) el.hidden = el.dataset.cg !== gid;
+  for (const el of $('tree').querySelectorAll('[data-comp]')) el.setAttribute('aria-current', el.dataset.cgid === gid && el.dataset.comp === comp);
+  const html = partInfoHTML(gid, comp);
+  $('info').innerHTML = html; $('exInfo').innerHTML = html;
+  if (fly) flyToGroup(gid, comp);
+}
+function flyToGroup(gid, comp) {
+  const g = groups[gid]; const box = new THREE.Box3();
+  const objs = comp && g.comps[comp] ? g.comps[comp] : [g.node];
+  for (const o of objs) box.expandByObject(o);
+  const c = box.getCenter(new THREE.Vector3()), r = Math.max(0.25, box.getSize(new THREE.Vector3()).length() * 0.75);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  flight = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: c.clone().add(dir.multiplyScalar(r * 1.6)), q1: c };
+}
+let flight = null;
+
+/* picking */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  for (const h of ray.intersectObject(root, true)) {
+    const info = meshInfo.get(h.object); if (!info || !info.gid || h.object.material === ghostMat) continue;
+    let vis = true, p = h.object; while (p) { if (!p.visible) { vis = false; break; } p = p.parent; }
+    if (vis) return info;
+  }
+  return null;
+}
+let down = null, lastClick = 0;
+stage.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; stage.focus({ preventScroll: true }); if (tab === 'tour' && playing) { /* keep playing, free camera */ } });
+stage.addEventListener('pointermove', (e) => {
+  if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 && tab === 'tour' && tourCam) { tourCam = false; $('backTour').hidden = false; controls.update(); }
+  if (!renderer || down || !(tab === 'parts' || tab === 'explode')) { $('tip').hidden = true; return; }
+  const info = pick(e); const tip = $('tip');
+  if (!info) { tip.hidden = true; return; }
+  const r = stage.getBoundingClientRect(); tip.hidden = false; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
+  tip.textContent = `${groups[info.gid].meta.title}${''}`;
+});
+stage.addEventListener('pointerup', (e) => {
+  if (!down) return; const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null;
+  if (moved > 5 || !(tab === 'parts' || tab === 'explode')) return;
+  const info = pick(e), now = performance.now();
+  if (info) selectPart(info.gid, null, now - lastClick < 350);
+  lastClick = now;
+});
+stage.addEventListener('pointerleave', () => { $('tip').hidden = true; });
+
+/* ================= explode panel ================= */
+$('exSlider').addEventListener('input', (e) => { setExplode(e.target.value / 100); $('exVal').innerHTML = `${e.target.value}<small>%</small>`; });
+$('exOut').addEventListener('click', () => { setExplode(1); $('exSlider').value = 100; $('exVal').innerHTML = '100<small>%</small>'; });
+$('exIn').addEventListener('click', () => { setExplode(0); $('exSlider').value = 0; $('exVal').innerHTML = '0<small>%</small>'; });
+$('exLab').addEventListener('click', () => { showLabels = !showLabels; $('exLab').setAttribute('aria-pressed', showLabels); $('exLab').textContent = `模块标签：${showLabels ? '开' : '关'}`; });
+
+/* ================= roam ================= */
+let nav = 'orbit'; const keys = new Set(); let yaw = 0, pitch = 0, look = null;
+const EYE = 1.6;
+function buildRoam() {
+  $('views').innerHTML = C.tour.presets.map((v, i) => `<button data-v="${i}">${esc(v.name)}</button>`).join('');
+  $('views').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; const v = C.tour.presets[+b.dataset.v]; setNav('orbit'); flight = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: new THREE.Vector3().fromArray(v.p), q1: new THREE.Vector3().fromArray(v.t) }; });
+  for (const [id, m] of [['nvOrbit', 'orbit'], ['nvWalk', 'walk'], ['nvFly', 'fly']]) $(id).addEventListener('click', () => setNav(m));
+}
+function setNav(m) {
+  nav = m; for (const [id, k] of [['nvOrbit', 'orbit'], ['nvWalk', 'walk'], ['nvFly', 'fly']]) $(id).setAttribute('aria-pressed', k === m);
+  controls.enabled = m === 'orbit';
+  const d = new THREE.Vector3(); camera.getWorldDirection(d); yaw = Math.atan2(-d.x, -d.z); pitch = Math.asin(clamp(d.y, -1, 1));
+  if (m === 'walk') { camera.position.y = EYE; pitch = clamp(pitch, -0.6, 0.6); const W = C.walk || {}, wc = W.center || [2, 0.7], ws = W.start || [2.0, 3.2]; if (camera.position.distanceTo(new THREE.Vector3(wc[0], EYE, wc[1])) < (W.r || 1.8)) camera.position.set(ws[0], EYE, ws[1]); }
+  const kh = { orbit: '<b>左键</b> 旋转 · <b>右键/双指</b> 平移 · <b>滚轮</b> 缩放', walk: '<b>W/S</b> 前后 · <b>A/D</b> 左右 · <b>拖动</b> 转头 · <b>Shift</b> 快走 · 眼高 1.6 m', fly: '<b>W/S</b> 前后 · <b>A/D</b> 左右 · <b>R/F</b> 升降 · <b>拖动</b> 转向 · <b>Shift</b> 加速' }[m];
+  $('keys').innerHTML = kh; $('keys').hidden = tab !== 'roam';
+  $('pad').hidden = tab !== 'roam' || m === 'orbit';
+  $('roamNote').textContent = { orbit: '围绕设备旋转、平移、缩放。点上方视角按钮可快速切换。', walk: '以 1.6 m 眼高在设备周围步行，适合看操作侧与维护空间。', fly: '自由飞行，可从上方、侧方或钻到设备内部查看。' }[m];
+}
+addEventListener('keydown', (e) => { if (tab !== 'roam' || nav === 'orbit' || e.target.closest?.('input')) return; keys.add(e.code); if (/Key[WASDRFQE]|Arrow/.test(e.code)) e.preventDefault(); });
+addEventListener('keyup', (e) => keys.delete(e.code));
+for (const b of document.querySelectorAll('#pad button')) {
+  b.addEventListener('pointerdown', (e) => { e.stopPropagation(); keys.add(b.dataset.k); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => keys.delete(b.dataset.k));
+}
+stage.addEventListener('pointerdown', (e) => { if (tab === 'roam' && nav !== 'orbit') { look = [e.clientX, e.clientY, yaw, pitch]; stage.setPointerCapture?.(e.pointerId); } });
+stage.addEventListener('pointermove', (e) => { if (!look) return; yaw = look[2] - (e.clientX - look[0]) * 0.005; pitch = clamp(look[3] - (e.clientY - look[1]) * 0.005, -1.45, 1.45); });
+addEventListener('pointerup', () => { look = null; });
+stage.addEventListener('wheel', (e) => { if (tab === 'roam' && nav !== 'orbit') { e.preventDefault(); const d = new THREE.Vector3(); camera.getWorldDirection(d); if (nav === 'walk') { d.y = 0; d.normalize(); } camera.position.addScaledVector(d, -e.deltaY * 0.002); } }, { passive: false });
+function roamStep(dt) {
+  if (tab !== 'roam' || nav === 'orbit') return;
+  const sp = (+$('spd').value) * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 3 : 1) * (nav === 'walk' ? 1.3 : 1.8) * dt;
+  const fwd = new THREE.Vector3(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+  const flat = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const mv = new THREE.Vector3(), f = nav === 'walk' ? flat : fwd;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) mv.add(f); if (keys.has('KeyS') || keys.has('ArrowDown')) mv.sub(f);
+  if (keys.has('KeyD') || keys.has('ArrowRight')) mv.add(right); if (keys.has('KeyA') || keys.has('ArrowLeft')) mv.sub(right);
+  if (nav === 'fly') { if (keys.has('KeyR') || keys.has('KeyE')) mv.y += 1; if (keys.has('KeyF') || keys.has('KeyQ')) mv.y -= 1; }
+  if (mv.lengthSq()) camera.position.addScaledVector(mv.normalize(), sp);
+  if (nav === 'walk') camera.position.y = EYE; else camera.position.y = Math.max(0.15, camera.position.y);
+  camera.lookAt(camera.position.clone().add(fwd)); controls.target.copy(camera.position).add(fwd.multiplyScalar(1.5));
+}
+
+/* ================= film ================= */
+let filmReady = null;
+const loadFilm = () => (filmReady ||= srcURL(C.film.src, 'video/mp4').then((u) => { $('film').src = u; }));
+function buildFilm() {
+  if (!C.film) { $('tab-film').hidden = true; return; }
+  const v = $('film'); if (typeof C.film.src === 'string') loadFilm(); if (C.film.poster) v.poster = C.film.poster;   // embedded film: decoded when the tab opens
+  $('filmChapters').innerHTML = (C.film.chapters || []).map((c, i) => `<li><button data-t="${c.t}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(c.title)}${BDG(c.badge)}</span><span class="d">${fmt(c.t)}</span></button></li>`).join('');
+  $('filmChapters').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) loadFilm().then(() => { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }); });
+  $('filmNote').textContent = C.film.note || '';
+}
+
+/* ================= documents: technical proposal (page images) + presentation (slides, notes) ================= */
+let docBuilt = false, pptBuilt = false, slideI = 0;
+function buildDoc() {
+  const D = C.docs && C.docs.pdf; if (!D || docBuilt) return; docBuilt = true;
+  $('docTitle').textContent = D.title; $('docMeta').textContent = `${D.pages.length} 页 · 可在上方「导出」保存 PDF 原文件`;
+  $('pages').innerHTML = D.pages.map((u, i) => `<img id="pg${i + 1}" src="${esc(u)}" alt="第 ${i + 1} 页" loading="${i < 2 ? 'eager' : 'lazy'}">`).join('');
+  $('doclist').innerHTML = (D.toc || []).map((t) => `<button data-p="${t.page}">${esc(t.t)}<span class="note"> · 第 ${t.page} 页</span></button>`).join('');
+  $('doclist').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) $('pg' + b.dataset.p)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+}
+function showSlide(i) {
+  const P = C.docs.ppt; slideI = clamp(i, 0, P.slides.length - 1);
+  $('slideImg').src = P.slides[slideI]; $('slN').textContent = `${slideI + 1} / ${P.slides.length}`;
+  $('snotes').textContent = (P.notes || [])[slideI] || '（本页无讲解词）';
+  for (const b of $('thumbs').children) b.setAttribute('aria-current', +b.dataset.i === slideI);
+  $('thumbs').children[slideI]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function buildPpt() {
+  const P = C.docs && C.docs.ppt; if (!P) return;
+  if (!pptBuilt) {
+    pptBuilt = true; $('pptTitle').textContent = P.title; $('pptMeta').textContent = `${P.slides.length} 页 · 16:9 · 备注为讲解词；可在上方「导出」保存 PowerPoint 原文件`;
+    $('thumbs').innerHTML = P.slides.map((u, i) => `<button data-i="${i}" aria-label="第 ${i + 1} 页"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('');
+    $('thumbs').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) showSlide(+b.dataset.i); });
+    $('slPrev').addEventListener('click', () => showSlide(slideI - 1)); $('slNext').addEventListener('click', () => showSlide(slideI + 1));
+    addEventListener('keydown', (e) => { if (tab !== 'ppt') return; if (e.key === 'ArrowRight' || e.key === 'PageDown') showSlide(slideI + 1); if (e.key === 'ArrowLeft' || e.key === 'PageUp') showSlide(slideI - 1); });
+  }
+  showSlide(slideI);
+}
+
+/* ================= exports: published page -> downloads capability; local package -> plain download link ================= */
+const dlCap = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+function buildExports() {
+  const bar = $('dlbar'); const ex = C.exports || [];
+  if (!ex.length) { bar.hidden = true; return; }
+  bar.insertAdjacentHTML('beforeend', ex.map((f, i) => `<button data-x="${i}">${esc(f.label)}</button>`).join('') + '<span class="msg" id="dlmsg"></span>');
+  bar.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (b) exportFile(ex[+b.dataset.x]); });
+}
+async function exportFile(f) {
+  const msg = $('dlmsg'), cap = await dlCap;
+  if (cap) {
+    try {
+      msg.textContent = '正在准备文件…';
+      const blob = f.parts ? new Blob([await fetchBin(f.parts)])          // files the host cannot serve directly (e.g. .pptx) ship as base64 parts
+        : (f.file && f.file.global) ? new Blob([await fetchBin(f.file)], { type: f.type || '' })
+        : await fetch(f.file).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); });
+      await cap.save({ filename: f.filename, data: blob }); msg.textContent = '已保存：' + f.filename;
+    } catch (e) { msg.textContent = e && e.code === 'declined' ? '已取消保存' : '没能导出：' + ((e && (e.code || e.message)) || '未知原因'); }
+    return;
+  }
+  if (typeof f.file !== 'string') msg.textContent = '正在准备文件…';
+  let href; try { href = await srcURL(f.file, f.type); } catch (e) { msg.textContent = '没能导出：' + ((e && e.message) || '未知原因'); return; }
+  const a = document.createElement('a'); a.href = href; a.download = f.filename;
+  const fileLink = location.protocol === 'file:' && typeof f.file === 'string';   // folder version opened by double-click: browsers ignore `download` on file:// links
+  if (fileLink) { a.target = '_blank'; a.rel = 'noopener'; }                       // so open it in a new tab instead of leaving this page
+  document.body.appendChild(a); a.click(); a.remove();
+  msg.textContent = fileLink ? '已在新标签页打开：' + f.filename + '（可在该页保存）' : '已开始下载：' + f.filename;
+}
+buildExports(); buildFilm();
+if (!C.docs || !C.docs.pdf) $('tab-doc').hidden = true;
+if (!C.docs || !C.docs.ppt) $('tab-ppt').hidden = true;
+
+/* ================= tabs ================= */
+let tab = 'tour';
+const TABS = ['tour', 'parts', 'explode', 'roam', 'film', 'doc', 'ppt'];
+function setTab(name) {
+  if (!TABS.includes(name) || $('tab-' + name).hidden) name = 'tour';
+  const prev = tab; tab = name;
+  for (const k of TABS) { $('tab-' + k).setAttribute('aria-selected', k === name); $('p-' + k).hidden = k !== name; }
+  const film = name === 'film', docish = name === 'doc' || name === 'ppt';
+  $('film').hidden = !film; if (!film) $('film').pause(); else if (C.film) loadFilm();
+  stage.hidden = docish; $('docview').hidden = !docish; $('pages').hidden = name !== 'doc'; $('slideview').hidden = name !== 'ppt';
+  if (docish) { if (playing) togglePlay(); if (name === 'doc') buildDoc(); else buildPpt(); }
+  if (renderer) renderer.domElement.style.visibility = film ? 'hidden' : '';
+  if (!docish && renderer) requestAnimationFrame(resize);
+  for (const id of ['chip', 'subs', 'card', 'tools', 'labels']) $(id).style.visibility = film ? 'hidden' : '';
+  $('rail').hidden = name !== 'tour';
+  if (name !== 'tour') { if (playing) togglePlay(); $('chip').hidden = true; $('subs').innerHTML = ''; $('subs').dataset.t = ''; showCard(null); $('backTour').hidden = true; }
+  $('keys').hidden = name !== 'roam'; $('pad').hidden = name !== 'roam' || nav === 'orbit';
+  if (!root) { if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name); return; }   // 3D still loading: documents and video work already
+  controls.enabled = !(name === 'roam' && nav !== 'orbit');
+  if (name === 'tour') { tourCam = true; lastSegId = null; updateTour(true); }
+  else if (prev === 'tour' || name === 'film') {
+    lookState = { focus: null, hide: name === 'parts' ? lookState.hide : [], othMode: lookState.othMode, sel: null, selComp: null };
+    if (name !== 'parts') { for (const cb of $('tree').querySelectorAll('[data-vis]')) cb.checked = true; lookState.hide = []; }
+    applyLook(); setExplode(name === 'explode' ? +$('exSlider').value / 100 : 0);
+    camera.fov = fovOf(C.tour.lens || 28); camera.updateProjectionMatrix();
+    if (name === 'parts' || name === 'explode') { const H = name === 'explode' && C.explodeView ? C.explodeView : C.home; flight = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: new THREE.Vector3().fromArray(H.p), q1: new THREE.Vector3().fromArray(H.t) }; }
+  } else { setExplode(name === 'explode' ? +$('exSlider').value / 100 : 0); if (name !== 'parts') { lookState.sel = null; applyLook(); } }
+  if (name === 'roam') setNav(nav);
+  if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+}
+for (const k of TABS) $('tab-' + k).addEventListener('click', () => setTab(k));
+addEventListener('hashchange', () => setTab(location.hash.slice(1)));
+
+/* tools */
+function syncGuardBtn() { $('guardBtn').setAttribute('aria-pressed', frontsOpen); $('guardBtn').textContent = frontsOpen ? '关上防护门' : '打开防护门'; }
+$('guardBtn').addEventListener('click', () => { frontsOpen = !frontsOpen; syncGuardBtn(); applyLook(); });
+let run = true, speeds = [0.5, 1, 2], si = 1;
+$('runBtn').addEventListener('click', () => { run = !run; $('runBtn').setAttribute('aria-pressed', run); $('runBtn').textContent = run ? '运行' : '已暂停'; });
+$('speedBtn').addEventListener('click', () => { si = (si + 1) % speeds.length; $('speedBtn').textContent = speeds[si] + '×'; });
+$('resetBtn').addEventListener('click', () => { if (tab === 'tour') { tourCam = true; $('backTour').hidden = true; return; } setNav('orbit'); flight = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: new THREE.Vector3().fromArray(C.home.p), q1: new THREE.Vector3().fromArray(C.home.t) }; });
+
+/* ================= loop ================= */
+function tick() {
+  if (capturing) return;
+  const dt = Math.min(0.05, clock.getDelta());
+  if (tab === 'tour' && tmixer) tmixer.setTime(curT);
+  else if (mixer && run) mixer.update(dt * speeds[si]);
+  if (tab === 'tour') {
+    if (playing) {
+      if (audioOK && !audio.paused) curT = audio.currentTime;
+      else if (!audioOK) { curT = performance.now() / 1000 - simStart; if (curT >= TL.total) { playing = false; $('playBtn').textContent = '▶ 重新播放'; } }
+    }
+    updateTour(false);
+  }
+  if (flight) {
+    const f = ease(clamp((performance.now() - flight.t0) / 900, 0, 1));
+    camera.position.lerpVectors(flight.p0, flight.p1, f); controls.target.lerpVectors(flight.q0, flight.q1, f);
+    if (f >= 1) flight = null;
+  }
+  roamStep(dt);
+  applyExplode();
+  if (controls.enabled && !(tab === 'tour' && tourCam)) controls.update();
+  drawLabels();
+  renderer.render(scene, camera);
+}
+
+init().catch((e) => { console.error(e); $('loading').textContent = '三维模型加载失败：' + e.message; });
+</script>
+
+</html>

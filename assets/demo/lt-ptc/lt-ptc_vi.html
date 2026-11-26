@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dây chuyền lắp ráp tự động lõi gia nhiệt PTC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: equipment explainer — a wide 16:9 stage with the narration rail under it, a control column beside it.
+   Generated from 3D-render-lab/template/explainer_viewer.template.html by the project's make_explainer.py. */
+:root {
+  --bg: #e9eef3; --surface: #ffffff; --ink: #142130; --muted: #566577; --line: #d0d8e1;
+  --accent: #0b4fb3; --accent-soft: #dbe7f8; --warm: #e2711d; --stage: #101820; --stage-ink: #e4ebf2;
+  --f-display: "Barlow Condensed", "Noto Sans SC", "PingFang SC", sans-serif;
+  --f-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --f-data: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d141b; --surface: #141d26; --ink: #e3e9ef; --muted: #91a0ae; --line: #26323d;
+  --accent: #5b9bf0; --accent-soft: #15273d; --warm: #f2924a; --stage: #070b10; --stage-ink: #e4ebf2; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d141b; --surface: #141d26; --ink: #e3e9ef; --muted: #91a0ae; --line: #26323d;
+  --accent: #5b9bf0; --accent-soft: #15273d; --warm: #f2924a; --stage: #070b10; --stage-ink: #e4ebf2; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px }
+.wrap { max-width: 1360px; margin: 0 auto; display: grid; gap: 14px }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 20px }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.05; margin: 0; letter-spacing: .01em; text-wrap: balance }
+h1 small { display: block; font-family: var(--f-body); font-weight: 400; font-size: 14px; color: var(--muted); letter-spacing: 0; margin-top: 6px }
+.pills { display: flex; flex-wrap: wrap; gap: 6px }
+.pill { font: 12px var(--f-data); padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--surface); white-space: nowrap }
+.pill b { color: var(--ink); font-weight: 500 }
+.bdg { display: inline-block; font: 600 11px var(--f-body); font-style: normal; color: #fff; background: #e9822b; border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; white-space: nowrap }
+.notice { margin-top: 8px; padding: 7px 12px; border-left: 4px solid #e9822b; background: color-mix(in srgb, #e9822b 10%, var(--surface)); border-radius: 4px; font-size: 13px; line-height: 1.55; color: var(--ink) }
+.notice .bdg { margin: 0 8px 0 0 }
+nav[role="tablist"] { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--line) }
+nav button { font: 500 14.5px var(--f-body); color: var(--muted); background: none; border: 0; padding: 9px 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px }
+nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start }
+@media (max-width: 960px) { .bench { grid-template-columns: minmax(0, 1fr) } }
+.left { display: grid; gap: 10px; min-width: 0 }
+.stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: var(--stage); border-radius: 6px; overflow: hidden; touch-action: none; outline: none; user-select: none; -webkit-user-select: none }
+.stage canvas, .stage video { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.stage video { object-fit: contain; background: #000 }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--stage-ink); font: 13px var(--f-data); background: var(--stage); text-align: center; padding: 0 16px; z-index: 5 }
+.chip { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; align-items: baseline; color: #fff; background: rgba(8, 14, 22, .66); padding: 5px 11px; border-radius: 4px; pointer-events: none; max-width: calc(100% - 24px) }
+.chip .n { font: 600 18px var(--f-display); color: #ffb37a; font-variant-numeric: tabular-nums }
+.chip .t { font: 500 14px var(--f-body) }
+.chip .bdg { align-self: center }
+.subs { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(88%, 980px); text-align: center; pointer-events: none }
+.subs span { display: inline; font: 500 clamp(13px, 1.75vw, 19px)/1.55 var(--f-body); color: #fff; background: rgba(6, 10, 16, .72); padding: 3px 10px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone }
+.card { position: absolute; right: 14px; top: 14px; width: min(46%, 430px); background: rgba(10, 18, 28, .82); color: #fff; border-radius: 6px; padding: 14px 16px; backdrop-filter: blur(6px); pointer-events: none; display: grid; gap: 8px }
+.card h3 { margin: 0; font: 600 22px var(--f-display); letter-spacing: .04em; color: #ffb37a }
+.card .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 6px }
+.card .row b { font: 600 clamp(15px, 1.9vw, 22px)/1.15 var(--f-display); text-align: right; font-variant-numeric: tabular-nums; letter-spacing: .02em }
+.card .row span { font-size: 13px; color: #cdd6e0 }
+.card .row i { grid-column: 1 / -1; font-style: normal; font-size: 12px; color: #9fb0c2 }
+.card img.cimg { width: 100%; border-radius: 4px; background: #fff; display: block }
+.card .gantt { display: grid; gap: 4px; font-size: 12px }
+.card .gantt div { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; align-items: center }
+.card .gantt .bar { position: relative; height: 12px; background: rgba(255, 255, 255, .08); border-radius: 2px }
+.card .gantt .bar i { position: absolute; top: 0; bottom: 0; background: #4f8fe8; border-radius: 2px }
+.card .gantt .bar i.fat { background: #ffb37a }
+.card .gantt .axis { display: block; position: relative; height: 14px; font: 11px var(--f-data); color: #9fb0c2; margin-left: calc(9.5em + 8px) }
+.card .gantt .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap }
+.card .gantt .axis span:last-child { transform: translateX(-100%) }
+.card.end { left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%); width: min(70%, 520px); text-align: center; justify-items: center; padding: 22px }
+.card.end img { width: 92px; border-radius: 8px; background: #fff; padding: 6px }
+.card.end h3 { font-size: clamp(26px, 4vw, 40px); color: #fff }
+.card.end p { margin: 0; color: #cdd6e0 }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+.labels div { position: absolute; transform: translate(-50%, -100%); font: 500 12.5px var(--f-body); color: #fff; background: rgba(11, 79, 179, .88); padding: 2px 8px; border-radius: 3px; white-space: nowrap }
+.labels div::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 10px; background: rgba(11, 79, 179, .88) }
+.tools { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end }
+.tools button, .pad button { font: 500 12px var(--f-body); color: var(--stage-ink); background: rgba(8, 12, 16, .7); border: 1px solid rgba(255, 255, 255, .2); border-radius: 4px; padding: 5px 9px; cursor: pointer }
+.tools button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff }
+.keys { position: absolute; left: 10px; bottom: 10px; font: 11.5px/1.6 var(--f-data); color: var(--stage-ink); background: rgba(8, 12, 16, .72); padding: 7px 10px; border-radius: 4px; pointer-events: none }
+.keys b { color: #9fd0ff; font-weight: 500 }
+.pad { position: absolute; left: 10px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 38px); gap: 4px }
+.pad button { height: 34px; padding: 0; font-size: 15px }
+@media (hover: hover) and (pointer: fine) { .pad { display: none } }
+@media not ((hover: hover) and (pointer: fine)) { .keys { display: none } }
+.tip { position: absolute; pointer-events: none; font: 12px/1.45 var(--f-body); color: var(--stage-ink); background: rgba(8, 12, 16, .86); padding: 5px 9px; border-radius: 4px; transform: translate(12px, 12px); white-space: nowrap }
+.rail { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px }
+.rail button.play { font: 600 14px var(--f-body); background: var(--accent); color: #fff; border: 0; border-radius: 4px; padding: 7px 14px; cursor: pointer; white-space: nowrap }
+.rail button.ghost { font: 500 13px var(--f-body); background: none; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 6px 10px; cursor: pointer; white-space: nowrap }
+.rail .time { font: 12.5px var(--f-data); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap }
+.track { position: relative; height: 22px; cursor: pointer }
+.track .base { position: absolute; left: 0; right: 0; top: 9px; height: 4px; background: var(--line); border-radius: 2px }
+.track .fill { position: absolute; left: 0; top: 9px; height: 4px; background: var(--accent); border-radius: 2px; width: 0 }
+.track .tick { position: absolute; top: 5px; width: 2px; height: 12px; background: var(--muted); opacity: .5 }
+@media (max-width: 560px) { .rail { grid-template-columns: auto minmax(0, 1fr) auto } .rail .time { display: none } }
+aside.panel { display: grid; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0; max-height: none }
+.panel h3 { font: 600 12.5px var(--f-body); margin: 0 0 6px; color: var(--muted); letter-spacing: .08em }
+.note { font-size: 12.5px; color: var(--muted); margin: 0 }
+.chapters { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none }
+.chapters button { width: 100%; display: grid; grid-template-columns: 2.2em 1fr auto; gap: 6px; text-align: left; font: 13.5px var(--f-body); background: none; border: 0; border-radius: 4px; padding: 5px 6px; color: var(--ink); cursor: pointer }
+.chapters button:hover { background: var(--accent-soft) }
+.chapters button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 500 }
+.chapters .n { font: 600 14px var(--f-display); color: var(--muted); font-variant-numeric: tabular-nums }
+.chapters .d { font: 11.5px var(--f-data); color: var(--muted) }
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.seg button { flex: 1 1 auto; font: 500 13px var(--f-body); padding: 7px 8px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff }
+.views { display: flex; flex-wrap: wrap; gap: 6px }
+.views button { font: 12.5px var(--f-body); padding: 4px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); cursor: pointer }
+.views button:hover { border-color: var(--accent); color: var(--accent) }
+.tree { display: grid; gap: 1px; max-height: 380px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 4px }
+.tree .g { display: grid; grid-template-columns: auto 1fr auto auto; gap: 6px; align-items: center; padding: 3px 4px; border-radius: 4px }
+.tree .g[aria-current="true"] { background: var(--accent-soft) }
+.tree .g .nm { font: 13.5px var(--f-body); background: none; border: 0; text-align: left; color: var(--ink); cursor: pointer; padding: 2px 0; min-width: 0 }
+.tree .g .id { font: 11px var(--f-data); color: var(--muted); margin-right: 4px }
+.tree input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px }
+.tree .mini { font: 11.5px var(--f-body); padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); color: var(--muted); cursor: pointer }
+.tree .mini[aria-pressed="true"] { border-color: var(--accent); color: var(--accent) }
+.tree .comps { display: grid; gap: 0; padding: 0 0 4px 28px }
+.tree .comps button { text-align: left; font: 12.5px var(--f-body); background: none; border: 0; color: var(--muted); padding: 2px 4px; border-radius: 3px; cursor: pointer }
+.tree .comps button:hover, .tree .comps button[aria-current="true"] { color: var(--accent); background: var(--accent-soft) }
+.info h4 { margin: 0 0 4px; font: 600 19px var(--f-display); letter-spacing: .02em }
+.info p { margin: 0 0 8px; font-size: 13.5px }
+.tbl { overflow-x: auto }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-weight: 500; color: var(--muted); font-size: 11.5px; letter-spacing: .04em }
+tr.hit td { background: var(--accent-soft) }
+input[type="range"] { width: 100%; accent-color: var(--accent) }
+.big { font: 600 30px/1 var(--f-display); font-variant-numeric: tabular-nums }
+.big small { font: 400 13px var(--f-body); color: var(--muted); margin-left: 4px }
+.dlbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.dlbar .lbl { font: 600 12.5px var(--f-body); color: var(--muted); letter-spacing: .08em; margin-right: 2px }
+.dlbar button { font: 500 13px var(--f-body); color: var(--accent); background: var(--surface); border: 1px solid var(--accent); border-radius: 999px; padding: 5px 13px; cursor: pointer }
+.dlbar button:hover { background: var(--accent-soft) }
+.dlbar .msg { font-size: 12.5px; color: var(--muted) }
+.docview { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-width: 0 }
+.pages { height: min(78vh, 980px); overflow: auto; padding: 14px; display: grid; gap: 14px; justify-items: center; background: var(--bg); border-radius: 6px }
+.pages img { width: min(100%, 860px); height: auto; box-shadow: 0 1px 6px rgba(20, 33, 48, .18); background: #fff }
+.slideview { display: grid; gap: 10px; padding: 12px }
+.slide-main { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #0d141b; border-radius: 4px; overflow: hidden }
+.slide-main img { width: 100%; height: 100%; object-fit: contain; display: block }
+.slide-nav { display: flex; gap: 8px; align-items: center; justify-content: space-between }
+.slide-nav button { font: 500 13px var(--f-body); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 5px 12px; cursor: pointer }
+.slide-nav .n { font: 13px var(--f-data); color: var(--muted); font-variant-numeric: tabular-nums }
+.thumbs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px }
+.thumbs button { flex: 0 0 auto; width: 112px; padding: 0; border: 2px solid transparent; border-radius: 3px; background: none; cursor: pointer }
+.thumbs button[aria-current="true"] { border-color: var(--accent) }
+.thumbs img { width: 100%; display: block; border-radius: 2px }
+.snotes { font-size: 13.5px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; margin: 0 }
+.doclist { display: grid; gap: 4px; max-height: 420px; overflow: auto }
+.doclist button { text-align: left; font: 13px var(--f-body); background: none; border: 0; border-radius: 4px; padding: 4px 6px; color: var(--ink); cursor: pointer }
+.doclist button:hover { background: var(--accent-soft) }
+.review { background: var(--surface); border: 1px dashed var(--warm); border-radius: 6px; padding: 12px 16px; font-size: 12.5px }
+.review h2 { font: 600 16px var(--f-body); margin: 0 0 6px; color: var(--warm) }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1 id="ttl"></h1>
+    <div class="pills" id="pills"></div>
+    <div class="notice" id="notice" hidden></div>
+  </header>
+
+  <nav role="tablist" aria-label="Chế độ xem">
+    <button role="tab" id="tab-tour" aria-selected="true">Thuyết minh</button>
+    <button role="tab" id="tab-parts" aria-selected="false">Bộ phận</button>
+    <button role="tab" id="tab-explode" aria-selected="false">Hình tách rời</button>
+    <button role="tab" id="tab-roam" aria-selected="false">Khám phá</button>
+    <button role="tab" id="tab-film" aria-selected="false">Video</button>
+    <button role="tab" id="tab-doc" aria-selected="false">Phương án</button>
+    <button role="tab" id="tab-ppt" aria-selected="false">Trình chiếu</button>
+  </nav>
+  <div class="dlbar" id="dlbar"><span class="lbl">Xuất</span></div>
+
+  <section class="bench">
+    <div class="left">
+      <div class="stage" id="stage" tabindex="0" aria-label="Hình 3D">
+        <div class="loading" id="loading">Đang tải mô hình 3D…</div>
+        <video id="film" controls playsinline preload="metadata" hidden></video>
+        <div class="labels" id="labels"></div>
+        <div class="chip" id="chip" hidden><span class="n" id="chipN"></span><span class="t" id="chipT"></span><em class="bdg" id="chipB" hidden></em></div>
+        <div class="card" id="card" hidden></div>
+        <div class="subs" id="subs"></div>
+        <div class="keys" id="keys" hidden></div>
+        <div class="pad" id="pad" hidden>
+          <span></span><button data-k="KeyW" aria-label="Tiến">▲</button><button data-k="KeyR" aria-label="Lên">⤒</button>
+          <button data-k="KeyA" aria-label="Trái">◀</button><button data-k="KeyS" aria-label="Lùi">▼</button><button data-k="KeyD" aria-label="Phải">▶</button>
+        </div>
+        <div class="tools" id="tools">
+          <button id="backTour" hidden>Về góc nhìn thuyết minh</button>
+          <button id="guardBtn" aria-pressed="false" title="Cửa che phía vận hành">Mở cửa che</button>
+          <button id="runBtn" aria-pressed="true" title="Chu trình máy">Chạy</button>
+          <button id="speedBtn" title="Tốc độ chuyển động">1×</button>
+          <button id="resetBtn" title="Về góc nhìn ban đầu">Đặt lại</button>
+        </div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="rail" id="rail">
+        <button class="play" id="playBtn">▶ Phát thuyết minh</button>
+        <span class="time" id="time">00:00 / 00:00</span>
+        <div class="track" id="track"><div class="base"></div><div class="fill" id="fill"></div></div>
+        <button class="ghost" id="muteBtn" aria-pressed="false">Tắt tiếng</button>
+      </div>
+      <div class="docview" id="docview" hidden>
+        <div class="pages" id="pages" hidden></div>
+        <div class="slideview" id="slideview" hidden>
+          <div class="slide-main"><img id="slideImg" alt=""></div>
+          <div class="slide-nav"><button id="slPrev">← Trang trước</button><span class="n" id="slN"></span><button id="slNext">Trang sau →</button></div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div id="p-tour">
+        <h3>Chương</h3>
+        <ol class="chapters" id="chapters"></ol>
+        <p class="note" style="margin-top:8px">Khi đang phát có thể kéo để xem tự do; chạm “Về góc nhìn thuyết minh” để tiếp tục theo lời thuyết minh.</p>
+      </div>
+      <div id="p-parts" hidden>
+        <div style="display:grid;gap:10px">
+          <div><h3>Bộ phận khác</h3><div class="seg" role="group" aria-label="Bộ phận không chọn"><button id="othGhost" aria-pressed="true">Mờ</button><button id="othShow" aria-pressed="false">Bình thường</button><button id="othHide" aria-pressed="false">Ẩn</button></div></div>
+          <div><h3>Mô-đun <span class="note" id="partCount"></span></h3><div class="tree" id="tree"></div></div>
+          <div class="info" id="info"><h4>Chọn một mô-đun</h4><p class="note">Chọn trong danh sách hoặc chạm vào bộ phận trên hình; chạm đúp để bay tới bộ phận đó.</p></div>
+        </div>
+      </div>
+      <div id="p-explode" hidden>
+        <div style="display:grid;gap:12px">
+          <div><h3>Mức tách</h3><div class="big" id="exVal">0<small>%</small></div><input type="range" id="exSlider" min="0" max="100" value="0" aria-label="Mức tách"></div>
+          <div class="views"><button id="exOut">Tách rời</button><button id="exIn">Lắp lại</button><button id="exLab" aria-pressed="true">Nhãn: bật</button></div>
+          <p class="note">Các mô-đun tách ra theo hướng riêng; có thể xoay, phóng to cùng lúc, chạm vào mô-đun để xem mô tả.</p>
+          <div class="info" id="exInfo"></div>
+        </div>
+      </div>
+      <div id="p-roam" hidden>
+        <div style="display:grid;gap:12px">
+          <div><h3>Chế độ</h3><div class="seg" role="group" aria-label="Cách di chuyển"><button id="nvOrbit" aria-pressed="true">Xoay quanh</button><button id="nvWalk" aria-pressed="false">Đi bộ</button><button id="nvFly" aria-pressed="false">Bay</button></div></div>
+          <div><h3>Góc nhìn</h3><div class="views" id="views"></div></div>
+          <div><h3>Tốc độ di chuyển</h3><input type="range" id="spd" min="0.3" max="3" step="0.1" value="1" aria-label="Tốc độ di chuyển"></div>
+          <p class="note" id="roamNote"></p>
+        </div>
+      </div>
+      <div id="p-doc" hidden>
+        <h3 id="docTitle">Phương án</h3>
+        <p class="note" id="docMeta"></p>
+        <div class="doclist" id="doclist" style="margin-top:8px"></div>
+      </div>
+      <div id="p-ppt" hidden>
+        <h3 id="pptTitle">Trình chiếu</h3>
+        <p class="note" id="pptMeta"></p>
+        <h3 style="margin-top:12px">Ghi chú của trang</h3>
+        <p class="snotes" id="snotes"></p>
+      </div>
+      <div id="p-film" hidden>
+        <h3>Chương video</h3>
+        <ol class="chapters" id="filmChapters"></ol>
+        <p class="note" id="filmNote" style="margin-top:8px"></p>
+      </div>
+    </aside>
+  </section>
+  <div class="review" id="review" hidden></div>
+</div>
+
+<script src="data/model.js"></script>
+<script src="data/env.js"></script>
+<script>
+window.EXPL_MODE = 'deliver';
+window.EXPL = {"title": "Dây chuyền lắp ráp tự động lõi gia nhiệt PTC", "subtitle": "Longteng Automation · lắp ráp tự động lõi gia nhiệt PTC · mô hình 3D (minh họa phương án)", "pills": [["Sản phẩm", "lõi gia nhiệt PTC"], ["Công suất", "khoảng 10.000/ca"], ["Nhịp", "khoảng 2,2 giây/sp"], ["Công nghệ", "keo · xếp lớp · sấy · lão hóa"], ["Kiểm tra", "trực tuyến toàn tuyến"]], "base": "data/", "logo": "data/logo.jpg", "env": {"tone": "neutral", "exposure": 0.85, "intensity": 0.9, "key": 1.8, "background": "#cfd6de", "fogNear": 42, "fogFar": 100, "shadow": {"center": [0.0, 0.9, 1.8], "offset": [-4.0, 13.0, 7.5], "half": 19.0, "far": 60, "map": 4096}}, "home": {"name": "Tổng quan", "p": [18.0, 12.0, 22.0], "t": [5.0, 1.4, 1.6]}, "explodeView": {"p": [12.0, 16.0, 31.0], "t": [2.0, 1.6, 2.0]}, "fronts": ["G01_doors", "G02_doors", "G03_doors", "G04_doors", "G05_doors", "G06_doors", "G07_front", "G10_front"], "fixedGroups": [], "walk": {"center": [0.0, 3.8], "r": 60, "start": [19.2, 3.8]}, "specNote": "Minh họa phương án; máy thực tế theo bản vẽ đã duyệt.", "tour": {"_note": "Camera script for the website (2026-11-26, capability level).", "lens": 28, "cards": {"ability": {"title": "Năng lực", "items": [["Sản phẩm", "Lõi gia nhiệt PTC", "Cánh tản nhiệt dán keo"], ["Công suất", "khoảng 10.000 sp/ca", "Nhịp khoảng 2,2 giây · dòng một sản phẩm"], ["Công nghệ", "Keo · xếp lớp · sấy khi ép", "Lão hóa · đo công suất · ngoại quan"], ["Kiểm tra", "Trực tuyến toàn tuyến", "Điện trở chip · công suất · truy xuất"]]}, "inspect": {"title": "Kiểm tra trực tuyến", "items": [["Cấp liệu", "Chủng loại và hướng", "Camera kiểm tra"], ["Phun keo", "Kiểm tra lớp keo", "Đều · liền mạch"], ["Chip PTC", "Điện trở từng chip", "Loại bỏ chip vỡ"], ["Ép", "Lực - hành trình", "Ghi từng sản phẩm"], ["Lão hóa", "Dòng và công suất", "Vượt ngưỡng tự ngắt"]]}, "end": {"title": "Dây chuyền lõi gia nhiệt PTC Longteng", "items": [["", "Khoảng 10.000 sp/ca · nhịp khoảng 2,2 giây", "Keo và xếp lớp · Sấy · Lão hóa và đo công suất · Truy xuất"]]}}, "presets": [{"name": "Tổng quan", "p": [18.0, 12.0, 22.0], "t": [5.0, 1.4, 1.6]}, {"name": "Từ trên", "p": [0.0, 34.0, 4.0], "t": [0.0, 0.0, 1.8]}, {"name": "Đoạn xếp lớp", "p": [15.6, 2.8, 3.6], "t": [12.5, 1.0, 1.75]}, {"name": "Trạm PTC", "p": [6.4, 2.65, 3.4], "t": [7.72, 1.05, 1.3]}, {"name": "Ép và khắc mã", "p": [4.0, 2.6, 3.6], "t": [2.4, 1.2, 1.7]}, {"name": "Sấy khí nóng", "p": [2.5, 3.3, 5.6], "t": [-2.5, 1.0, 1.8]}, {"name": "Làm nguội và kiểm tra", "p": [-6.4, 2.6, 4.6], "t": [-9.0, 1.1, 1.8]}, {"name": "Lão hóa và công suất", "p": [-10.0, 2.7, 5.2], "t": [-12.1, 1.3, 1.8]}, {"name": "Dỡ hàng", "p": [-13.0, 2.4, 4.8], "t": [-16.0, 1.0, 2.1]}], "segments": {"s01": {"from": {"p": [20.5, 11.0, 19.5], "t": [6.0, 1.4, 1.6]}, "to": {"p": [18.0, 12.0, 22.0], "t": [5.0, 1.4, 1.6]}, "lens": 30}, "s02": {"from": {"p": [18.0, 12.0, 22.0], "t": [5.0, 1.4, 1.6]}, "to": {"p": [15.0, 12.6, 23.5], "t": [3.8, 1.4, 1.6]}, "lens": 30}, "s03": {"from": {"p": [14.0, 15.0, 28.0], "t": [2.5, 1.6, 2.0]}, "to": {"p": [12.0, 16.0, 31.0], "t": [2.0, 1.6, 2.0]}, "explode": [0, 1], "lens": 27}, "s04": {"from": {"p": [13.6, 2.1, 3.5], "t": [15.4, 1.05, 1.75]}, "to": {"p": [17.6, 2.4, 3.9], "t": [16.0, 1.0, 1.6]}, "focus": ["G01"], "open": true, "lens": 30}, "s05": {"from": {"p": [15.6, 2.8, 3.6], "t": [14.0, 1.0, 1.75]}, "to": {"p": [11.4, 2.8, 3.6], "t": [9.8, 1.0, 1.75]}, "focus": ["G01", "G02", "G03"], "open": true, "lens": 30}, "s06": {"from": {"p": [6.4, 2.65, 3.4], "t": [7.72, 1.05, 1.3]}, "to": {"p": [9.0, 2.75, 3.3], "t": [7.72, 1.0, 1.0]}, "focus": ["G01", "G04"], "open": true, "lens": 32}, "s07": {"from": {"p": [4.2, 2.6, 3.6], "t": [2.6, 1.15, 1.75]}, "to": {"p": [1.2, 2.7, 3.9], "t": [2.1, 1.1, 1.7]}, "focus": ["G01", "G05", "G06"], "open": true, "lens": 30}, "s08": {"from": {"p": [3.5, 3.3, 5.6], "t": [-1.5, 1.0, 1.8]}, "to": {"p": [-3.0, 3.5, 5.8], "t": [-4.5, 1.0, 1.8]}, "focus": ["G07"], "open": true, "lens": 28}, "s09": {"from": {"p": [-5.8, 2.6, 4.6], "t": [-8.4, 1.1, 1.8]}, "to": {"p": [-8.8, 2.6, 4.6], "t": [-10.2, 1.1, 1.8]}, "focus": ["G08", "G09"], "open": true, "lens": 28}, "s10": {"from": {"p": [-9.8, 2.6, 5.0], "t": [-12.1, 1.3, 1.8]}, "to": {"p": [-14.2, 2.8, 5.2], "t": [-12.1, 1.3, 1.8]}, "focus": ["G10"], "open": true, "lens": 26}, "s11": {"from": {"p": [-12.8, 2.4, 4.8], "t": [-15.6, 1.0, 2.1]}, "to": {"p": [-18.8, 2.5, 4.8], "t": [-16.2, 1.0, 2.2]}, "focus": ["G11", "G12"], "lens": 28}, "s12": {"from": {"p": [18.0, 12.0, 22.0], "t": [5.0, 1.4, 1.6]}, "to": {"p": [12.0, 14.0, 27.0], "t": [3.0, 1.4, 1.6]}, "lens": 30}}}, "cards": {"ability": {"title": "Năng lực", "items": [["Sản phẩm", "Lõi gia nhiệt PTC", "Cánh tản nhiệt dán keo"], ["Công suất", "khoảng 10.000 sp/ca", "Nhịp khoảng 2,2 giây · dòng một sản phẩm"], ["Công nghệ", "Keo · xếp lớp · sấy khi ép", "Lão hóa · đo công suất · ngoại quan"], ["Kiểm tra", "Trực tuyến toàn tuyến", "Điện trở chip · công suất · truy xuất"]]}, "inspect": {"title": "Kiểm tra trực tuyến", "items": [["Cấp liệu", "Chủng loại và hướng", "Camera kiểm tra"], ["Phun keo", "Kiểm tra lớp keo", "Đều · liền mạch"], ["Chip PTC", "Điện trở từng chip", "Loại bỏ chip vỡ"], ["Ép", "Lực - hành trình", "Ghi từng sản phẩm"], ["Lão hóa", "Dòng và công suất", "Vượt ngưỡng tự ngắt"]]}, "end": {"title": "Dây chuyền lõi gia nhiệt PTC Longteng", "items": [["", "Khoảng 10.000 sp/ca · nhịp khoảng 2,2 giây", "Keo và xếp lớp · Sấy · Lão hóa và đo công suất · Truy xuất"]]}}, "groups": [{"id": "G01", "node": "G01_TRANSFER", "title": "Băng tải xếp lớp và đồ gá", "func": "Băng tải chính xác; đồ gá định vị tại từng trạm và quay về ở tầng dưới.", "explode": [0, 0, 0], "specs_key": "", "comps": [], "badge": ""}, {"id": "G02", "node": "G02_FIN", "title": "Cấp cánh tản nhiệt", "func": "Kẹp không chạm cánh; camera kiểm tra chủng loại và hướng.", "explode": [0, 0.9, -0.55], "specs_key": "", "comps": [], "badge": ""}, {"id": "G03", "node": "G03_GLUE", "title": "Phun keo định lượng", "func": "Phun keo định lượng theo công thức, camera kiểm tra lớp keo.", "explode": [0, 1.65, -0.55], "specs_key": "", "comps": [], "badge": ""}, {"id": "G04", "node": "G04_PTC", "title": "Cấp chip PTC và đo điện trở", "func": "Đo điện trở và kiểm tra nứt từng chip; chip lỗi được loại và bù tự động.", "explode": [0, 2.4, -0.55], "specs_key": "", "comps": [], "badge": ""}, {"id": "G05", "node": "G05_PRESS", "title": "Định hình, ép và kẹp", "func": "Ép servo, giám sát lực - hành trình; chuyển vào khay khi vẫn kẹp.", "explode": [0, 0.9, -0.55], "specs_key": "", "comps": [], "badge": ""}, {"id": "G06", "node": "G06_MARK", "title": "Trạm khắc mã (tùy chọn)", "func": "Tùy chọn khắc laser và mã QR, đọc kiểm tra ngay sau khi khắc.", "explode": [0, 0.9, -0.55], "specs_key": "", "comps": [], "badge": ""}, {"id": "G07", "node": "G07_CURE", "title": "Sấy khí nóng trên dây chuyền", "func": "Sấy khí nóng khi đang kẹp, điều khiển nhiệt theo vùng, ghi từng khay.", "explode": [0, 0, 1.8], "specs_key": "", "comps": [], "badge": ""}, {"id": "G08", "node": "G08_COOL1", "title": "Mở kẹp và làm nguội", "func": "Tự động mở kẹp sau khi sấy, sau đó làm nguội.", "explode": [0, 0, -1.6], "specs_key": "", "comps": [], "badge": ""}, {"id": "G09", "node": "G09_CHECK", "title": "Kiểm tra trước lão hóa", "func": "Đo điện trở nguội; sản phẩm chập hoặc hở mạch không được cấp điện.", "explode": [0, 0.9, 1.5], "specs_key": "", "comps": [], "badge": ""}, {"id": "G10", "node": "G10_AGE", "title": "Lão hóa nhiều tầng và đo công suất", "func": "Cấp điện gia nhiệt, thổi gió mô phỏng điều kiện làm việc; đo dòng và công suất từng vị trí, vượt ngưỡng thì ngắt và ghi lại.", "explode": [0, 0, 2.4], "specs_key": "", "comps": [], "badge": ""}, {"id": "G11", "node": "G11_COOL2", "title": "Đoạn làm nguội", "func": "Làm nguội sau lão hóa, trước khi dỡ hàng.", "explode": [0, 0, -1.6], "specs_key": "", "comps": [], "badge": ""}, {"id": "G12", "node": "G12_UNLOAD", "title": "Dỡ hàng và kiểm tra ngoại quan", "func": "Đọc mã hiển thị kết quả; kiểm tra ngoại quan trước khi đóng hộp.", "explode": [-0.8, 0, 1.6], "specs_key": "", "comps": [], "badge": ""}, {"id": "G13", "node": "G13_ELEC", "title": "Điều khiển và dữ liệu", "func": "PLC, servo, mạch an toàn, thị giác máy và hệ thống dữ liệu; truy xuất toàn bộ, kết nối được MES.", "explode": [0, 0, -1.4], "specs_key": "", "comps": [], "badge": ""}, {"id": "G14", "node": "G14_HMI", "title": "Màn hình cảm ứng và đèn báo", "func": "Đổi công thức, cảnh báo, thống kê sản lượng và tra cứu truy xuất.", "explode": [0, 0.7, 0.9], "specs_key": "", "comps": [], "badge": ""}], "specs": {}, "narration": {"audio": "data/narration_vi.mp3", "total": 128.538, "segments": [{"id": "s01", "chapter": "Tổng quan dây chuyền", "t0": 0.0, "t1": 19.282, "cues": [{"t0": 0.15, "t1": 10.134, "text": "Đây là dây chuyền lắp ráp tự động lõi gia nhiệt PTC của Longteng, lắp các cụm cánh tản nhiệt dạng sóng và chip gốm PTC thành lõi gia nhiệt PTC kiểu cánh dán keo."}, {"t0": 11.252, "t1": 18.5, "text": "Dây chuyền chạy theo dòng một sản phẩm, nhịp thiết kế khoảng 2,2 giây mỗi sản phẩm, khoảng 10.000 sản phẩm mỗi ca."}], "explode": false, "badge": ""}, {"id": "s03", "chapter": "Quy trình công nghệ", "t0": 19.982, "t1": 33.754, "cues": [{"t0": 20.132, "t1": 33.668, "text": "Cấp cánh tản nhiệt, phun keo định lượng, cấp chip PTC và xếp lớp, rồi sấy đóng rắn khi đang ép, làm nguội, lão hóa có cấp điện và kiểm tra công suất, cuối cùng dỡ hàng thủ công và kiểm tra ngoại quan, tất cả trên một dây chuyền liên tục."}], "explode": true, "badge": ""}, {"id": "s05", "chapter": "Cấp cánh tản nhiệt và phun keo", "t0": 34.454, "t1": 47.16, "cues": [{"t0": 34.604, "t1": 41.204, "text": "Cụm cánh tản nhiệt được cấp tự động, kẹp mà không chạm vào cánh, camera kiểm tra chủng loại và hướng."}, {"t0": 41.626, "t1": 46.882, "text": "Mỗi lớp được phun keo định lượng, camera kiểm tra lớp keo đều và liền mạch."}], "explode": false, "badge": ""}, {"id": "s06", "chapter": "Cấp chip PTC và đo điện trở", "t0": 47.86, "t1": 58.92, "cues": [{"t0": 48.01, "t1": 57.97, "text": "Chip PTC được xếp và cấp tự động; từng chip được đo điện trở và kiểm tra nứt vỡ, chip không đạt được loại bỏ và bù tự động, rồi cả hàng được đặt lên lớp keo."}], "explode": false, "badge": ""}, {"id": "s07", "chapter": "Định hình và ép", "t0": 59.62, "t1": 69.336, "cues": [{"t0": 59.77, "t1": 68.386, "text": "Sau khi xếp lớp, máy ép servo định hình và nén lõi, giám sát đường cong lực - hành trình, rồi chuyển lõi vẫn đang được kẹp vào khay sấy."}], "explode": false, "badge": ""}, {"id": "s08", "chapter": "Sấy khí nóng trên dây chuyền", "t0": 70.036, "t1": 80.568, "cues": [{"t0": 70.186, "t1": 79.522, "text": "Lõi đang được kẹp đi liên tục qua đoạn sấy đóng rắn bằng khí nóng trên dây chuyền, điều khiển nhiệt theo vùng và ghi lại từng khay; không cần lò sấy riêng hay robot chuyển hàng."}], "explode": false, "badge": ""}, {"id": "s10", "chapter": "Lão hóa và kiểm tra công suất", "t0": 81.268, "t1": 98.078, "cues": [{"t0": 81.418, "t1": 87.058, "text": "Sau khi làm nguội, đo điện trở nguội trước, rồi lõi đi vào giá lão hóa nhiều tầng."}, {"t0": 87.552, "t1": 96.84, "text": "Tại đây lõi được cấp điện gia nhiệt, đồng thời thổi gió mô phỏng điều kiện làm việc; đo dòng điện và công suất từng vị trí, vượt giới hạn thì tự ngắt điện và ghi lại."}], "explode": false, "badge": ""}, {"id": "s11", "chapter": "Dỡ hàng và truy xuất", "t0": 98.778, "t1": 116.404, "cues": [{"t0": 98.928, "t1": 109.008, "text": "Tại trạm dỡ hàng thủ công, mã khay được đọc tự động và hiển thị kết quả kiểm tra của từng sản phẩm; công nhân kiểm tra ngoại quan, xác nhận rồi đóng hộp, hàng lỗi được phân loại."}, {"t0": 110.558, "t1": 116.354, "text": "Toàn bộ dữ liệu quá trình của từng sản phẩm đều truy xuất được và có thể kết nối MES."}], "explode": false, "badge": ""}, {"id": "s12", "chapter": "Kết thúc", "t0": 117.104, "t1": 127.938, "cues": [{"t0": 117.254, "t1": 122.162, "text": "Trên đây là dây chuyền lắp ráp tự động lõi gia nhiệt PTC của Longteng."}, {"t0": 122.212, "t1": 127.012, "text": "Hình 3D là minh họa phương án; máy thực tế theo bản vẽ đã duyệt."}], "explode": false, "badge": ""}]}, "model": {"global": "glb"}, "hdr": {"global": "hdr"}};
+</script>
+<script src="data/three.js"></script>
+<script type="module">
+const THREE = window.__THREE.webgpu;
+const { GLTFLoader } = window.__THREE;
+const { HDRLoader } = window.__THREE;
+const { OrbitControls } = window.__THREE;
+
+const C = window.EXPL;
+const REVIEW = window.EXPL_MODE !== 'deliver';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const ease = (f) => f * f * (3 - 2 * f);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fovOf = (lens) => 2 * Math.atan(10.125 / lens) * 180 / Math.PI;     // 36 mm sensor width, 16:9
+
+$('ttl').innerHTML = `${esc(C.title)}<small>${esc(C.subtitle)}</small>`;
+for (const [k, v] of C.pills || []) $('pills').insertAdjacentHTML('beforeend', `<span class="pill">${esc(k)} <b>${esc(v)}</b></span>`);
+const BDG = (b) => (b ? ` <em class="bdg">${esc(b)}</em>` : '');      // optional revision badge on chapters / modules (generic; absent = no badge)
+if (C.notice) { const nb = $('notice'), n = typeof C.notice === 'string' ? { text: C.notice } : C.notice; nb.innerHTML = `${n.label ? `<em class="bdg">${esc(n.label)}</em>` : ''}${esc(n.text)}`; nb.hidden = false; }
+if (REVIEW && C.review) { $('review').hidden = false; $('review').innerHTML = C.review; }
+
+/* ================= data ================= */
+async function fetchBin(src) {
+  if (src && src.global) {                    // local package: assets/*.js define window.__B64[name] (works from file://)
+    const s = (window.__B64 || {})[src.global]; if (!s) throw new Error('Thiếu tệp dữ liệu ' + src.global);
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer;
+    const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer;
+  }
+  if (typeof src === 'string') { const r = await fetch(src); if (!r.ok) throw new Error(src + ' ' + r.status); return r.arrayBuffer(); }
+  const parts = await Promise.all(src.map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })));
+  const s = parts.map((p) => p.b64).join('');
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer;
+  const bin = atob(s), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer;
+}
+const blobs = new Map();      // single-file build: {global:name} -> blob: URL, decoded on first use; a plain path is returned as is
+function srcURL(src, type) {
+  if (!src || typeof src === 'string') return Promise.resolve(src);
+  if (!blobs.has(src.global)) blobs.set(src.global, fetchBin(src).then((b) => URL.createObjectURL(new Blob([b], { type: type || src.type || '' }))));
+  return blobs.get(src.global);
+}
+
+/* ================= three ================= */
+const stage = $('stage');
+let renderer, scene, camera, controls, root, mixer, tmixer = null, clock = new THREE.Clock();
+const groups = {};        // gid -> {node, meta, meshes:[], center:Vector3}
+const FIXED = C.fixedGroups || ['G15'];   // groups that stay visible in 'hide others' and get no explode label
+const meshInfo = new Map(); // mesh -> {orig, gid, comp}
+let ghostMat, hiMats = new Map();
+let explodeNow = 0, explodeTarget = 0;
+
+async function init() {
+  renderer = new THREE.WebGPURenderer({ antialias: true });
+  await renderer.init();
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.toneMapping = C.env.tone === 'neutral' ? THREE.NeutralToneMapping : THREE.AgXToneMapping; renderer.toneMappingExposure = C.env.exposure ?? 1.0;
+  renderer.shadowMap.enabled = true;
+  stage.prepend(renderer.domElement);
+  scene = new THREE.Scene();
+  const bg = new THREE.Color(C.env.background || '#c9d0d8');
+  scene.background = bg; scene.fog = new THREE.Fog(bg, C.env.fogNear ?? 14, C.env.fogFar ?? 34);
+  camera = new THREE.PerspectiveCamera(fovOf(C.tour.lens || 28), 16 / 9, 0.02, 200);
+  camera.position.fromArray(C.home.p);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.fromArray(C.home.t); controls.enableDamping = true; controls.screenSpacePanning = true;
+  controls.minDistance = 0.15; controls.maxDistance = 30; controls.maxPolarAngle = Math.PI * 0.495;
+
+  const [hdrBuf, glbBuf] = await Promise.all([fetchBin(C.hdr), fetchBin(C.model)]);
+  const hd = new HDRLoader().parse(hdrBuf);
+  const env = new THREE.DataTexture(hd.data, hd.width, hd.height, THREE.RGBAFormat, hd.type);
+  env.colorSpace = THREE.LinearSRGBColorSpace; env.minFilter = env.magFilter = THREE.LinearFilter; env.generateMipmaps = false;
+  env.flipY = true; env.needsUpdate = true; env.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = env; scene.environmentIntensity = C.env.intensity ?? 1;
+  const key = new THREE.DirectionalLight(0xfff6ea, C.env.key ?? 1.6);
+  const SH = C.env.shadow || {}, kc = SH.center || [2, 0.9, 0.7], ko = SH.offset || [-0.8, 5.1, 2.9], kh = SH.half || 3.5;   // shadow frustum (large lines: wider half-size)
+  key.position.set(kc[0] + ko[0], kc[1] + ko[1], kc[2] + ko[2]); key.target.position.fromArray(kc); key.castShadow = true;
+  key.shadow.mapSize.set(SH.map || 2048, SH.map || 2048); Object.assign(key.shadow.camera, { left: -kh, right: kh, top: kh, bottom: -kh, near: 0.5, far: SH.far || 14 });
+  key.shadow.bias = -0.0004; scene.add(key, key.target);
+
+  const gltf = await new GLTFLoader().parseAsync(glbBuf, C.base || 'data/');
+  root = gltf.scene; scene.add(root);
+  ghostMat = new THREE.MeshStandardMaterial({ color: 0xa8b6c6, transparent: true, opacity: 0.07, depthWrite: false, roughness: 0.6 });
+  for (const g of C.groups) groups[g.id] = { meta: g, node: root.getObjectByName(g.node), meshes: [], comps: {} };
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (/pc_clear|dish_ps|glass|water/.test(m.name)) {
+      m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide;
+      m.opacity = { pc_clear: 0.13, dish_ps: 0.26, glass: 0.22, water: 0.35 }[m.name] ?? 0.2; m.roughness = 0.05;
+    }
+    if (m.name === 'agar') { m.transparent = true; m.opacity = 0.92; m.roughness = 0.08; }
+    if (m.name.startsWith('screen')) m.emissiveIntensity = 1.4;
+    o.castShadow = !m.transparent; o.receiveShadow = true;
+    let p = o, gid = null, comp = null;
+    while (p) { const u = p.userData || {}; if (!comp && u.c) comp = { name: u.c, node: p }; if (u.g && u.title) { gid = u.g; break; } p = p.parent; }
+    meshInfo.set(o, { orig: m, gid, comp });
+    if (gid && groups[gid]) { groups[gid].meshes.push(o); if (comp) (groups[gid].comps[comp.name] ||= []).push(o); }
+  });
+  const box = new THREE.Box3();
+  for (const g of Object.values(groups)) { box.setFromObject(g.node); g.center = box.getCenter(new THREE.Vector3()); g.size = box.getSize(new THREE.Vector3()); }
+  const clip = gltf.animations.find((a) => a.name === 'cycle');
+  if (clip) { mixer = new THREE.AnimationMixer(root); mixer.clipAction(clip).play(); }
+  const tclip = gltf.animations.find((a) => a.name === 'tour');   // optional: clip timed to the narration (driven by narration time on the tour tab and in capture)
+  if (tclip) { tmixer = new THREE.AnimationMixer(root); tmixer.clipAction(tclip).play(); }
+  $('loading').remove();
+  buildTour(); buildParts(); buildRoam();
+  setTab(location.hash.slice(1) || 'tour');
+  resize(); renderer.setAnimationLoop(tick);
+  if (REVIEW) window.__capture = {
+    // deterministic frame stepping for recording the tour (film): fixed render size, narration time t
+    setup(w, h) { renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); setTab('tour'); if (playing) togglePlay(); capturing = true; },
+    frame(t) { curT = t; tourCam = true; if (tmixer) tmixer.setTime(t); else if (mixer) mixer.setTime(t); updateTour(false); explodeNow = explodeTarget; applyExplode(); renderer.render(scene, camera); return renderer.domElement; },
+    total: TL.total,
+  };
+  const qs = new URLSearchParams(location.search);
+  if (REVIEW && qs.get('capture')) {          // headless recording: ?capture=1&fps=24&dir=film&w=1920&h=1080
+    const fps = +(qs.get('fps') || 24), dir = qs.get('dir') || 'film', N = Math.ceil(TL.total * fps) + 1;
+    window.__capture.setup(+(qs.get('w') || 1920), +(qs.get('h') || 1080));
+    (async () => {
+      let pend = [];
+      for (let i = +(qs.get('from') || 0); i < N; i++) {
+        const c = window.__capture.frame(i / fps); const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.93));
+        pend.push(fetch(`/frame?n=${i}&dir=${dir}`, { method: 'POST', body: b }));
+        if (pend.length >= 8) { await Promise.all(pend); pend = []; }
+        if (i % 48 === 0) document.title = `CAP ${i}/${N}`;
+      }
+      await Promise.all(pend); document.title = 'CAPTURE_DONE';
+      fetch(`/frame?n=999999&dir=${dir}_done`, { method: 'POST', body: new Blob(['done']) });
+    })();
+  }
+  if (REVIEW) window.__pf = { THREE, renderer, camera, controls, scene, root, groups, setTab, seek, mixer, tmixer, get flight() { return flight; }, set flight(v) { flight = v; } };
+}
+
+function resize() {
+  if (capturing) return;
+  const r = stage.getBoundingClientRect(); if (!r.width) return;
+  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+new ResizeObserver(() => renderer && camera && resize()).observe(stage);
+
+/* ----- appearance: ghost / hide / highlight ----- */
+let lookState = { focus: null, hide: [], othMode: 'ghost', sel: null, selComp: null }, frontsOpen = false;
+function applyLook() {
+  const { focus, hide, othMode, sel, selComp } = lookState;
+  for (const nm of C.fronts || []) { const n = root.getObjectByName(nm); if (n) n.visible = !frontsOpen; }
+  for (const [gid, g] of Object.entries(groups)) {
+    g.node.visible = !hide.includes(gid) && !(sel && othMode === 'hide' && gid !== sel && !FIXED.includes(gid));
+  }
+  for (const [o, info] of meshInfo) {
+    let mat = info.orig;
+    const inFocus = !focus || focus.includes(info.gid) || !info.gid;
+    let ghost = !inFocus;
+    if (sel && othMode === 'ghost' && info.gid !== sel && info.gid) ghost = true;
+    if (sel && selComp && info.gid === sel && (!info.comp || info.comp.name !== selComp)) ghost = othMode === 'ghost';
+    if (ghost) mat = ghostMat;
+    else if (sel && info.gid === sel && (!selComp || (info.comp && info.comp.name === selComp))) mat = hiOf(info.orig);
+    o.material = mat; o.castShadow = !mat.transparent;
+  }
+}
+function hiOf(m) {
+  if (hiMats.has(m)) return hiMats.get(m);
+  const h = m.clone(); if (h.emissive) { h.emissive = new THREE.Color(0x1c64d8); h.emissiveIntensity = 0.35; }
+  hiMats.set(m, h); return h;
+}
+
+/* ----- explode ----- */
+function setExplode(f, instant) { explodeTarget = clamp(f, 0, 1); if (instant) explodeNow = explodeTarget; }
+function applyExplode() {
+  explodeNow += (explodeTarget - explodeNow) * 0.12; if (Math.abs(explodeTarget - explodeNow) < 1e-4) explodeNow = explodeTarget;
+  for (const g of Object.values(groups)) { const v = g.meta.explode; g.node.position.set(v[0] * explodeNow, v[1] * explodeNow, v[2] * explodeNow); }
+}
+const lab = $('labels'); let showLabels = true;
+function drawLabels() {
+  const want = (tab === 'explode' && showLabels && explodeNow > 0.25) || (tab === 'tour' && TL.segAt(curT)?.explode && explodeNow > 0.4);
+  if (!want) { if (lab.childElementCount) lab.innerHTML = ''; return; }
+  if (!lab.childElementCount) for (const g of Object.values(groups)) if (!FIXED.includes(g.meta.id)) lab.insertAdjacentHTML('beforeend', `<div data-g="${g.meta.id}">${esc(g.meta.title)}${BDG(g.meta.badge)}</div>`);
+  const r = stage.getBoundingClientRect(), v = new THREE.Vector3();
+  for (const d of lab.children) {
+    const g = groups[d.dataset.g], e = g.meta.explode;
+    v.set(g.center.x + e[0] * explodeNow, g.center.y + g.size.y / 2 + e[1] * explodeNow + 0.05, g.center.z + e[2] * explodeNow).project(camera);
+    const vis = v.z < 1 && g.node.visible;
+    d.style.display = vis ? '' : 'none'; d.style.left = ((v.x + 1) / 2 * r.width) + 'px'; d.style.top = ((1 - v.y) / 2 * r.height) + 'px';
+  }
+}
+
+/* ================= narration timeline ================= */
+const audio = new Audio(); audio.preload = 'auto'; audio.src = C.narration.audio;
+const TL = {
+  segs: C.narration.segments, total: C.narration.total,
+  segAt(t) { let s = this.segs[0]; for (const x of this.segs) if (t >= x.t0) s = x; return s; },
+};
+let curT = 0, tourCam = true, playing = false, capturing = false;
+function buildTour() {
+  $('chapters').innerHTML = TL.segs.map((s, i) => `<li><button data-i="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.chapter)}${BDG(s.badge)}</span><span class="d">${fmt(s.t0)}</span></button></li>`).join('');
+  $('chapters').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) seek(TL.segs[+b.dataset.i].t0 + 0.01, true); });
+  $('track').insertAdjacentHTML('beforeend', TL.segs.slice(1).map((s) => `<span class="tick" style="left:${(s.t0 / TL.total * 100).toFixed(2)}%"></span>`).join(''));
+  $('time').textContent = `00:00 / ${fmt(TL.total)}`;
+}
+function seek(t, play) {
+  curT = clamp(t, 0, TL.total); try { audio.currentTime = curT; } catch (e) {}
+  tourCam = true; $('backTour').hidden = true;
+  if (play && !playing) togglePlay();
+  updateTour(true);
+}
+$('track').addEventListener('pointerdown', (e) => {
+  const r = $('track').getBoundingClientRect();
+  const go = (ev) => seek((ev.clientX - r.left) / r.width * TL.total, false);
+  go(e); const mv = (ev) => go(ev), up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
+let audioOK = true, simStart = 0;
+audio.addEventListener('error', () => { audioOK = false; });
+audio.addEventListener('ended', () => { playing = false; $('playBtn').textContent = '▶ Phát lại'; });
+function togglePlay() {
+  if (tab !== 'tour') setTab('tour');
+  if (playing) { audio.pause(); playing = false; $('playBtn').textContent = '▶ Tiếp tục'; return; }
+  if (curT >= TL.total - 0.05) seek(0, false);
+  playing = true; $('playBtn').textContent = '❚❚ Tạm dừng';
+  simStart = performance.now() / 1000 - curT;
+  if (audioOK) audio.play().catch(() => { audioOK = false; simStart = performance.now() / 1000 - curT; });
+}
+$('playBtn').addEventListener('click', togglePlay);
+$('muteBtn').addEventListener('click', () => { audio.muted = !audio.muted; $('muteBtn').setAttribute('aria-pressed', audio.muted); $('muteBtn').textContent = audio.muted ? 'Bật tiếng' : 'Tắt tiếng'; });
+$('backTour').addEventListener('click', () => { tourCam = true; $('backTour').hidden = true; });
+
+const vA = new THREE.Vector3(), vB = new THREE.Vector3();
+function poseAt(seg, f) {
+  const T = C.tour.segments[seg.id] || {}; const fr = T.from || C.home, to = T.to || fr, e = ease(clamp(f, 0, 1));
+  return { p: fr.p.map((x, i) => x + (to.p[i] - x) * e), t: fr.t.map((x, i) => x + (to.t[i] - x) * e), lens: T.lens || C.tour.lens || 28 };
+}
+let lastSegId = null, cardFor = null;
+function updateTour(force) {
+  const seg = TL.segAt(curT), i = TL.segs.indexOf(seg), T = C.tour.segments[seg.id] || {};
+  const dur = Math.max(0.5, (TL.segs[i + 1]?.t0 ?? TL.total) - seg.t0), f = (curT - seg.t0) / dur;
+  if (tourCam) {
+    let P = poseAt(seg, f);
+    const blend = 1.4, dt = curT - seg.t0;
+    if (i > 0 && dt < blend) {
+      const prev = TL.segs[i - 1], Q = poseAt(prev, 1), b = ease(dt / blend);
+      P = { p: Q.p.map((x, k) => x + (P.p[k] - x) * b), t: Q.t.map((x, k) => x + (P.t[k] - x) * b), lens: Q.lens + (P.lens - Q.lens) * b };
+    }
+    camera.position.fromArray(P.p); controls.target.fromArray(P.t); camera.fov = fovOf(P.lens); camera.updateProjectionMatrix(); camera.lookAt(controls.target);
+  }
+  if (seg.id !== lastSegId || force) {
+    lastSegId = seg.id;
+    lookState = { ...lookState, focus: T.focus || null, hide: T.hide || [], sel: null, selComp: null };
+    frontsOpen = !!T.open; syncGuardBtn();
+    applyLook();
+    $('chip').hidden = false; $('chipN').textContent = String(i + 1).padStart(2, '0'); $('chipT').textContent = seg.chapter; $('chipB').hidden = !seg.badge; $('chipB').textContent = seg.badge || '';
+    for (const b of $('chapters').querySelectorAll('button')) b.setAttribute('aria-current', +b.dataset.i === i);
+    showCard(T.card);
+  }
+  const ex = T.explode; setExplode(ex ? ex[0] + (ex[1] - ex[0]) * ease(clamp(f / 0.55, 0, 1)) : 0, true);
+  const cue = (seg.cues || []).find((c) => curT >= c.t0 && curT < c.t1 + 0.25);
+  const txt = cue ? cue.text : '';
+  if ($('subs').dataset.t !== txt) { $('subs').dataset.t = txt; $('subs').innerHTML = txt ? `<span>${esc(txt)}</span>` : ''; }
+  $('fill').style.width = (curT / TL.total * 100) + '%';
+  $('time').textContent = `${fmt(curT)} / ${fmt(TL.total)}`;
+}
+function showCard(k) {
+  const el = $('card'); if (cardFor === k) return; cardFor = k;
+  if (!k || !C.cards[k]) { el.hidden = true; el.className = 'card'; return; }
+  const c = C.cards[k]; el.hidden = false; el.className = 'card' + (k === 'end' ? ' end' : '');
+  if (k === 'end') { el.innerHTML = `${C.logo ? `<img src="${esc(C.logo)}" alt="">` : ''}<h3>${esc(c.title)}</h3>${c.items.map((r) => `<p>${esc(r[1])}</p><p>${esc(r[2])}</p>`).join('')}`; return; }
+  if (c.gantt) {
+    const W = c.total;
+    el.innerHTML = `<h3>${esc(c.title)}</h3><div class="gantt">${c.gantt.map((g) => `<div><span>${esc(g[0])}</span><span class="bar"><i class="${/FAT|SAT/.test(g[0]) ? 'fat' : ''}" style="left:${g[1] / W * 100}%;width:${Math.max(2, g[2] / W * 100)}%"></i></span></div>`).join('')}<div class="axis">${[...Array(Math.floor((W - 3) / 5) + 1).keys()].map((k) => `<span style="left:${k * 5 / W * 100}%">${k * 5}</span>`).join('')}<span style="left:100%">${W} tuần</span></div></div>`;
+    return;
+  }
+  el.innerHTML = `<h3>${esc(c.title)}</h3>${c.img ? `<img class="cimg" src="${esc(c.img)}" alt="">` : ''}${c.items.map((r) => `<div class="row"><span>${esc(r[0])}</span><b>${esc(r[1])}</b>${r[2] ? `<i>${esc(r[2])}</i>` : ''}</div>`).join('')}`;
+}
+
+/* ================= parts ================= */
+function buildParts() {
+  const tree = $('tree'); let nComp = 0;
+  tree.innerHTML = C.groups.map((g) => {
+    const comps = g.comps || []; nComp += comps.length;
+    return `<div class="g" data-g="${g.id}"><input type="checkbox" checked aria-label="Hiện ${esc(g.title)}" data-vis="${g.id}"><button class="nm" data-sel="${g.id}"><span class="id">${g.id.slice(1)}</span>${esc(g.title)}${BDG(g.badge)}</button><button class="mini" data-iso="${g.id}" aria-pressed="false">Riêng</button><span></span></div><div class="comps" data-cg="${g.id}" hidden>${comps.map((c) => `<button data-comp="${esc(c)}" data-cgid="${g.id}">${esc(c)}</button>`).join('')}</div>`;
+  }).join('');
+  $('partCount').textContent = `${C.groups.length}  mô-đun`;
+  tree.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-sel]'), c = e.target.closest('[data-comp]'), so = e.target.closest('[data-iso]');
+    if (s) selectPart(s.dataset.sel, null, true);
+    if (c) selectPart(c.dataset.cgid, c.dataset.comp, true);
+    if (so) {
+      const on = so.getAttribute('aria-pressed') !== 'true';
+      for (const b of tree.querySelectorAll('[data-iso]')) b.setAttribute('aria-pressed', 'false');
+      so.setAttribute('aria-pressed', on);
+      for (const cb of tree.querySelectorAll('[data-vis]')) cb.checked = !on || cb.dataset.vis === so.dataset.iso;
+      syncVis(); if (on) selectPart(so.dataset.iso, null, true);
+    }
+  });
+  tree.addEventListener('change', (e) => { if (e.target.dataset.vis) syncVis(); });
+  const oth = { othGhost: 'ghost', othShow: 'show', othHide: 'hide' };
+  for (const id of Object.keys(oth)) $(id).addEventListener('click', () => {
+    for (const k of Object.keys(oth)) $(k).setAttribute('aria-pressed', k === id);
+    lookState.othMode = oth[id]; applyLook();
+  });
+}
+function syncVis() { lookState.hide = [...$('tree').querySelectorAll('[data-vis]')].filter((c) => !c.checked).map((c) => c.dataset.vis); applyLook(); }
+function specRows(g) { return (C.specs[g.specs_key] || []); }
+function partInfoHTML(gid, comp) {
+  const g = groups[gid].meta, rows = specRows(g);
+  const hit = (r) => comp && (comp.includes(r.part) || r.part.includes(comp.split(/[（(＋]/)[0]));
+  return `<h4>${esc(comp || g.title)}${comp ? '' : BDG(g.badge)}</h4>${comp ? `<p class="note">${esc(g.title)}${BDG(g.badge)}</p>` : ''}<p>${esc(g.func)}</p>` +
+    (rows.length ? `<div class="tbl"><table><thead><tr><th>Chi tiết</th><th>Thông số</th><th>Vật liệu và gia công</th><th>SL</th></tr></thead><tbody>${rows.map((r) => `<tr class="${hit(r) ? 'hit' : ''}"><td>${esc(r.part)}</td><td>${esc(r.spec)}</td><td>${esc(r.mat)}</td><td>${esc(r.qty)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:6px">${esc(C.specNote ?? 'Thông số giai đoạn phương án.')}</p>` : '');
+}
+function selectPart(gid, comp, fly) {
+  lookState.sel = gid; lookState.selComp = comp; applyLook();
+  for (const el of $('tree').querySelectorAll('.g')) el.setAttribute('aria-current', el.dataset.g === gid);
+  for (const el of $('tree').querySelectorAll('.comps')) el.hidden = el.dataset.cg !== gid;
+  for (const el of $('tree').querySelectorAll('[data-comp]')) el.setAttribute('aria-current', el.dataset.cgid === gid && el.dataset.comp === comp);
+  const html = partInfoHTML(gid, comp);
+  $('info').innerHTML = html; $('exInfo').innerHTML = html;
+  if (fly) flyToGroup(gid, comp);
+}
+function flyToGroup(gid, comp) {
+  const g = groups[gid]; const box = new THREE.Box3();
+  const objs = comp && g.comps[comp] ? g.comps[comp] : [g.node];
+  for (const o of objs) box.expandByObject(o);
+  const c = box.getCenter(new THREE.Vector3()), r = Math.max(0.25, box.getSize(new THREE.Vector3()).length() * 0.75);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  flight = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: c.clone().add(dir.multiplyScalar(r * 1.6)), q1: c };
+}
+let flight = null;
+
+/* picking */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  for (const h of ray.intersectObject(root, true)) {
+    const info = meshInfo.get(h.object); if (!info || !info.gid || h.object.material === ghostMat) continue;
+    let vis = true, p = h.object; while (p) { if (!p.visible) { vis = false; break; } p = p.parent; }
+    if (vis) return info;
+  }
+  return null;
+}
+let down = null, lastClick = 0;
+stage.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; stage.focus({ preventScroll: true }); if (tab === 'tour' && playing) { /* keep playing, free camera */ } });
+stage.addEventListener('pointermove', (e) => {
+  if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 && tab === 'tour' && tourCam) { tourCam = false; $('backTour').hidden = false; controls.update(); }
+  if (!renderer || down || !(tab === 'parts' || tab === 'explode')) { $('tip').hidden = true; return; }
+  const info = pick(e); const tip = $('tip');
+  if (!info) { tip.hidden = true; return; }
+  const r = stage.getBoundingClientRect(); tip.hidden = false; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
+  tip.textContent = `${groups[info.gid].meta.title}${''}`;
+});
+stage.addEventListener('pointerup', (e) => {
+  if (!down) return; const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null;
+  if (moved > 5 || !(tab === 'parts' || tab === 'explode')) return;
+  const info = pick(e), now = performance.now();
+  if (info) selectPart(info.gid, null, now - lastClick < 350);
+  lastClick = now;
+});
+stage.addEventListener('pointerleave', () => { $('tip').hidden = true; });
+
+/* ================= explode panel ================= */
+$('exSlider').addEventListener('input', (e) => { setExplode(e.target.value / 100); $('exVal').innerHTML = `${e.target.value}<small>%</small>`; });
+$('exOut').addEventListener('click', () => { setExplode(1); $('exSlider').value = 100; $('exVal').innerHTML = '100<small>%</small>'; });
+$('exIn').addEventListener('click', () => { setExplode(0); $('exSlider').value = 0; $('exVal').innerHTML = '0<small>%</small>'; });
+$('exLab').addEventListener('click', () => { showLabels = !showLabels; $('exLab').setAttribute('aria-pressed', showLabels); $('exLab').textContent = `Nhãn: ${showLabels ? 'bật' : 'tắt'}`; });
+
+/* ================= roam ================= */
+let nav = 'orbit'; const keys = new Set(); let yaw = 0, pitch = 0, look = null;
+const EYE = 1.6;
+function buildRoam() {
+  $('views').innerHTML = C.tour.presets.map((v, i) => `<button data-v="${i}">${esc(v.name)}</button>`).join('');
+  $('views').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; const v = C.tour.presets[+b.dataset.v]; setNav('orbit'); flight = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: new THREE.Vector3().fromArray(v.p), q1: new THREE.Vector3().fromArray(v.t) }; });
+  for (const [id, m] of [['nvOrbit', 'orbit'], ['nvWalk', 'walk'], ['nvFly', 'fly']]) $(id).addEventListener('click', () => setNav(m));
+}
+function setNav(m) {
+  nav = m; for (const [id, k] of [['nvOrbit', 'orbit'], ['nvWalk', 'walk'], ['nvFly', 'fly']]) $(id).setAttribute('aria-pressed', k === m);
+  controls.enabled = m === 'orbit';
+  const d = new THREE.Vector3(); camera.getWorldDirection(d); yaw = Math.atan2(-d.x, -d.z); pitch = Math.asin(clamp(d.y, -1, 1));
+  if (m === 'walk') { camera.position.y = EYE; pitch = clamp(pitch, -0.6, 0.6); const W = C.walk || {}, wc = W.center || [2, 0.7], ws = W.start || [2.0, 3.2]; if (camera.position.distanceTo(new THREE.Vector3(wc[0], EYE, wc[1])) < (W.r || 1.8)) camera.position.set(ws[0], EYE, ws[1]); }
+  const kh = { orbit: '<b>Chuột trái</b> xoay · <b>Chuột phải/hai ngón</b> di chuyển · <b>Con lăn chuột</b> phóng to', walk: '<b>W/S</b> tiến/lùi · <b>A/D</b> trái/phải · <b>Kéo</b> quay đầu · <b>Shift</b> đi nhanh · tầm mắt 1,6 m', fly: '<b>W/S</b> tiến/lùi · <b>A/D</b> trái/phải · <b>R/F</b> lên/xuống · <b>Kéo</b> đổi hướng · <b>Shift</b> nhanh hơn' }[m];
+  $('keys').innerHTML = kh; $('keys').hidden = tab !== 'roam';
+  $('pad').hidden = tab !== 'roam' || m === 'orbit';
+  $('roamNote').textContent = { orbit: 'Xoay, di chuyển, phóng to quanh máy. Dùng các nút góc nhìn phía trên để chuyển nhanh.', walk: 'Đi bộ quanh máy ở tầm mắt 1,6 m để xem phía vận hành và không gian bảo trì.', fly: 'Bay tự do: xem từ trên, từ bên cạnh hoặc vào bên trong máy.' }[m];
+}
+addEventListener('keydown', (e) => { if (tab !== 'roam' || nav === 'orbit' || e.target.closest?.('input')) return; keys.add(e.code); if (/Key[WASDRFQE]|Arrow/.test(e.code)) e.preventDefault(); });
+addEventListener('keyup', (e) => keys.delete(e.code));
+for (const b of document.querySelectorAll('#pad button')) {
+  b.addEventListener('pointerdown', (e) => { e.stopPropagation(); keys.add(b.dataset.k); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => keys.delete(b.dataset.k));
+}
+stage.addEventListener('pointerdown', (e) => { if (tab === 'roam' && nav !== 'orbit') { look = [e.clientX, e.clientY, yaw, pitch]; stage.setPointerCapture?.(e.pointerId); } });
+stage.addEventListener('pointermove', (e) => { if (!look) return; yaw = look[2] - (e.clientX - look[0]) * 0.005; pitch = clamp(look[3] - (e.clientY - look[1]) * 0.005, -1.45, 1.45); });
+addEventListener('pointerup', () => { look = null; });
+stage.addEventListener('wheel', (e) => { if (tab === 'roam' && nav !== 'orbit') { e.preventDefault(); const d = new THREE.Vector3(); camera.getWorldDirection(d); if (nav === 'walk') { d.y = 0; d.normalize(); } camera.position.addScaledVector(d, -e.deltaY * 0.002); } }, { passive: false });
+function roamStep(dt) {
+  if (tab !== 'roam' || nav === 'orbit') return;
+  const sp = (+$('spd').value) * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 3 : 1) * (nav === 'walk' ? 1.3 : 1.8) * dt;
+  const fwd = new THREE.Vector3(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+  const flat = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const mv = new THREE.Vector3(), f = nav === 'walk' ? flat : fwd;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) mv.add(f); if (keys.has('KeyS') || keys.has('ArrowDown')) mv.sub(f);
+  if (keys.has('KeyD') || keys.has('ArrowRight')) mv.add(right); if (keys.has('KeyA') || keys.has('ArrowLeft')) mv.sub(right);
+  if (nav === 'fly') { if (keys.has('KeyR') || keys.has('KeyE')) mv.y += 1; if (keys.has('KeyF') || keys.has('KeyQ')) mv.y -= 1; }
+  if (mv.lengthSq()) camera.position.addScaledVector(mv.normalize(), sp);
+  if (nav === 'walk') camera.position.y = EYE; else camera.position.y = Math.max(0.15, camera.position.y);
+  camera.lookAt(camera.position.clone().add(fwd)); controls.target.copy(camera.position).add(fwd.multiplyScalar(1.5));
+}
+
+/* ================= film ================= */
+let filmReady = null;
+const loadFilm = () => (filmReady ||= srcURL(C.film.src, 'video/mp4').then((u) => { $('film').src = u; }));
+function buildFilm() {
+  if (!C.film) { $('tab-film').hidden = true; return; }
+  const v = $('film'); if (typeof C.film.src === 'string') loadFilm(); if (C.film.poster) v.poster = C.film.poster;   // embedded film: decoded when the tab opens
+  $('filmChapters').innerHTML = (C.film.chapters || []).map((c, i) => `<li><button data-t="${c.t}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(c.title)}${BDG(c.badge)}</span><span class="d">${fmt(c.t)}</span></button></li>`).join('');
+  $('filmChapters').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) loadFilm().then(() => { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }); });
+  $('filmNote').textContent = C.film.note || '';
+}
+
+/* ================= documents: technical proposal (page images) + presentation (slides, notes) ================= */
+let docBuilt = false, pptBuilt = false, slideI = 0;
+function buildDoc() {
+  const D = C.docs && C.docs.pdf; if (!D || docBuilt) return; docBuilt = true;
+  $('docTitle').textContent = D.title; $('docMeta').textContent = `${D.pages.length} trang`;
+  $('pages').innerHTML = D.pages.map((u, i) => `<img id="pg${i + 1}" src="${esc(u)}" alt="${i + 1}" loading="${i < 2 ? 'eager' : 'lazy'}">`).join('');
+  $('doclist').innerHTML = (D.toc || []).map((t) => `<button data-p="${t.page}">${esc(t.t)}<span class="note"> · ${t.page}</span></button>`).join('');
+  $('doclist').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) $('pg' + b.dataset.p)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+}
+function showSlide(i) {
+  const P = C.docs.ppt; slideI = clamp(i, 0, P.slides.length - 1);
+  $('slideImg').src = P.slides[slideI]; $('slN').textContent = `${slideI + 1} / ${P.slides.length}`;
+  $('snotes').textContent = (P.notes || [])[slideI] || '（trang này không có ghi chú)';
+  for (const b of $('thumbs').children) b.setAttribute('aria-current', +b.dataset.i === slideI);
+  $('thumbs').children[slideI]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function buildPpt() {
+  const P = C.docs && C.docs.ppt; if (!P) return;
+  if (!pptBuilt) {
+    pptBuilt = true; $('pptTitle').textContent = P.title; $('pptMeta').textContent = `${P.slides.length} trang · 16:9 · ghi chú là lời thuyết minh`;
+    $('thumbs').innerHTML = P.slides.map((u, i) => `<button data-i="${i}" aria-label="${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('');
+    $('thumbs').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) showSlide(+b.dataset.i); });
+    $('slPrev').addEventListener('click', () => showSlide(slideI - 1)); $('slNext').addEventListener('click', () => showSlide(slideI + 1));
+    addEventListener('keydown', (e) => { if (tab !== 'ppt') return; if (e.key === 'ArrowRight' || e.key === 'PageDown') showSlide(slideI + 1); if (e.key === 'ArrowLeft' || e.key === 'PageUp') showSlide(slideI - 1); });
+  }
+  showSlide(slideI);
+}
+
+/* ================= exports: published page -> downloads capability; local package -> plain download link ================= */
+const dlCap = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+function buildExports() {
+  const bar = $('dlbar'); const ex = C.exports || [];
+  if (!ex.length) { bar.hidden = true; return; }
+  bar.insertAdjacentHTML('beforeend', ex.map((f, i) => `<button data-x="${i}">${esc(f.label)}</button>`).join('') + '<span class="msg" id="dlmsg"></span>');
+  bar.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (b) exportFile(ex[+b.dataset.x]); });
+}
+async function exportFile(f) {
+  const msg = $('dlmsg'), cap = await dlCap;
+  if (cap) {
+    try {
+      msg.textContent = 'Đang chuẩn bị tệp…';
+      const blob = f.parts ? new Blob([await fetchBin(f.parts)])          // files the host cannot serve directly (e.g. .pptx) ship as base64 parts
+        : (f.file && f.file.global) ? new Blob([await fetchBin(f.file)], { type: f.type || '' })
+        : await fetch(f.file).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); });
+      await cap.save({ filename: f.filename, data: blob }); msg.textContent = 'Đã lưu: ' + f.filename;
+    } catch (e) { msg.textContent = e && e.code === 'declined' ? 'Đã hủy lưu' : 'Không xuất được: ' + ((e && (e.code || e.message)) || 'không rõ lý do'); }
+    return;
+  }
+  if (typeof f.file !== 'string') msg.textContent = 'Đang chuẩn bị tệp…';
+  let href; try { href = await srcURL(f.file, f.type); } catch (e) { msg.textContent = 'Không xuất được: ' + ((e && e.message) || 'không rõ lý do'); return; }
+  const a = document.createElement('a'); a.href = href; a.download = f.filename;
+  const fileLink = location.protocol === 'file:' && typeof f.file === 'string';   // folder version opened by double-click: browsers ignore `download` on file:// links
+  if (fileLink) { a.target = '_blank'; a.rel = 'noopener'; }                       // so open it in a new tab instead of leaving this page
+  document.body.appendChild(a); a.click(); a.remove();
+  msg.textContent = fileLink ? 'Đã mở trong thẻ mới: ' + f.filename + '（lưu từ trang đó)' : 'Đã bắt đầu tải: ' + f.filename;
+}
+buildExports(); buildFilm();
+if (!C.docs || !C.docs.pdf) $('tab-doc').hidden = true;
+if (!C.docs || !C.docs.ppt) $('tab-ppt').hidden = true;
+
+/* ================= tabs ================= */
+let tab = 'tour';
+const TABS = ['tour', 'parts', 'explode', 'roam', 'film', 'doc', 'ppt'];
+function setTab(name) {
+  if (!TABS.includes(name) || $('tab-' + name).hidden) name = 'tour';
+  const prev = tab; tab = name;
+  for (const k of TABS) { $('tab-' + k).setAttribute('aria-selected', k === name); $('p-' + k).hidden = k !== name; }
+  const film = name === 'film', docish = name === 'doc' || name === 'ppt';
+  $('film').hidden = !film; if (!film) $('film').pause(); else if (C.film) loadFilm();
+  stage.hidden = docish; $('docview').hidden = !docish; $('pages').hidden = name !== 'doc'; $('slideview').hidden = name !== 'ppt';
+  if (docish) { if (playing) togglePlay(); if (name === 'doc') buildDoc(); else buildPpt(); }
+  if (renderer) renderer.domElement.style.visibility = film ? 'hidden' : '';
+  if (!docish && renderer) requestAnimationFrame(resize);
+  for (const id of ['chip', 'subs', 'card', 'tools', 'labels']) $(id).style.visibility = film ? 'hidden' : '';
+  $('rail').hidden = name !== 'tour';
+  if (name !== 'tour') { if (playing) togglePlay(); $('chip').hidden = true; $('subs').innerHTML = ''; $('subs').dataset.t = ''; showCard(null); $('backTour').hidden = true; }
+  $('keys').hidden = name !== 'roam'; $('pad').hidden = name !== 'roam' || nav === 'orbit';
+  if (!root) { if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name); return; }   // 3D still loading: documents and video work already
+  controls.enabled = !(name === 'roam' && nav !== 'orbit');
+  if (name === 'tour') { tourCam = true; lastSegId = null; updateTour(true); }
+  else if (prev === 'tour' || name === 'film') {
+    lookState = { focus: null, hide: name === 'parts' ? lookState.hide : [], othMode: lookState.othMode, sel: null, selComp: null };
+    if (name !== 'parts') { for (const cb of $('tree').querySelectorAll('[data-vis]')) cb.checked = true; lookState.hide = []; }
+    applyLook(); setExplode(name === 'explode' ? +$('exSlider').value / 100 : 0);
+    camera.fov = fovOf(C.tour.lens || 28); camera.updateProjectionMatrix();
+    if (name === 'parts' || name === 'explode') { const H = name === 'explode' && C.explodeView ? C.explodeView : C.home; flight = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: new THREE.Vector3().fromArray(H.p), q1: new THREE.Vector3().fromArray(H.t) }; }
+  } else { setExplode(name === 'explode' ? +$('exSlider').value / 100 : 0); if (name !== 'parts') { lookState.sel = null; applyLook(); } }
+  if (name === 'roam') setNav(nav);
+  if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+}
+for (const k of TABS) $('tab-' + k).addEventListener('click', () => setTab(k));
+addEventListener('hashchange', () => setTab(location.hash.slice(1)));
+
+/* tools */
+function syncGuardBtn() { $('guardBtn').setAttribute('aria-pressed', frontsOpen); $('guardBtn').textContent = frontsOpen ? 'Đóng cửa che' : 'Mở cửa che'; }
+$('guardBtn').addEventListener('click', () => { frontsOpen = !frontsOpen; syncGuardBtn(); applyLook(); });
+let run = true, speeds = [0.5, 1, 2], si = 1;
+$('runBtn').addEventListener('click', () => { run = !run; $('runBtn').setAttribute('aria-pressed', run); $('runBtn').textContent = run ? 'Chạy' : 'Đã dừng'; });
+$('speedBtn').addEventListener('click', () => { si = (si + 1) % speeds.length; $('speedBtn').textContent = speeds[si] + '×'; });
+$('resetBtn').addEventListener('click', () => { if (tab === 'tour') { tourCam = true; $('backTour').hidden = true; return; } setNav('orbit'); flight = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: new THREE.Vector3().fromArray(C.home.p), q1: new THREE.Vector3().fromArray(C.home.t) }; });
+
+/* ================= loop ================= */
+function tick() {
+  if (capturing) return;
+  const dt = Math.min(0.05, clock.getDelta());
+  if (tab === 'tour' && tmixer) tmixer.setTime(curT);
+  else if (mixer && run) mixer.update(dt * speeds[si]);
+  if (tab === 'tour') {
+    if (playing) {
+      if (audioOK && !audio.paused) curT = audio.currentTime;
+      else if (!audioOK) { curT = performance.now() / 1000 - simStart; if (curT >= TL.total) { playing = false; $('playBtn').textContent = '▶ Phát lại'; } }
+    }
+    updateTour(false);
+  }
+  if (flight) {
+    const f = ease(clamp((performance.now() - flight.t0) / 900, 0, 1));
+    camera.position.lerpVectors(flight.p0, flight.p1, f); controls.target.lerpVectors(flight.q0, flight.q1, f);
+    if (f >= 1) flight = null;
+  }
+  roamStep(dt);
+  applyExplode();
+  if (controls.enabled && !(tab === 'tour' && tourCam)) controls.update();
+  drawLabels();
+  renderer.render(scene, camera);
+}
+
+init().catch((e) => { console.error(e); $('loading').textContent = 'Không tải được mô hình 3D: ' + e.message; });
+</script>
+
+</html>
